@@ -13,7 +13,7 @@ const ok = (cond, label) => {
   else { failures += 1; console.error(`❌ ${label}`); }
 };
 
-const base = await fsp.mkdtemp(path.join(os.tmpdir(), 'surfcore-audit-'));
+const base = await fsp.mkdtemp(path.join(os.tmpdir(), 'dsh-z-connector-audit-'));
 try {
   console.log('## 1. 写入结构与字段');
   {

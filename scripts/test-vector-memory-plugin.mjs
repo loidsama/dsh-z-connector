@@ -9,8 +9,8 @@ import { mergeVectorRecords, resolveVectorMemoryPaths, vectorIndexPaths } from '
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vector-memory-plugin-'));
 const dsh = path.join(temp, 'dsh');
-const surfcore = path.join(dsh, 'surfcore');
-const memoryDir = path.join(surfcore, 'memory');
+const connectorStateDir = path.join(dsh, 'dsh-z-connector');
+const memoryDir = path.join(connectorStateDir, 'memory');
 fs.mkdirSync(memoryDir, { recursive: true });
 process.env.DSH_HOME = dsh;
 // 隔离 legacy 仓库根：否则 readBiliEntries() 会读真实 state/bili-memory.json，
@@ -19,7 +19,7 @@ const repoRoot = path.join(temp, 'repo');
 fs.mkdirSync(path.join(repoRoot, 'src'), { recursive: true });
 fs.writeFileSync(path.join(repoRoot, 'config.json'), '{}');
 fs.writeFileSync(path.join(repoRoot, 'src', 'bridge.js'), '');
-process.env.SURFCORE_ROOT = repoRoot;
+process.env.DSH_Z_CONNECTOR_ROOT = repoRoot;
 
 const server = http.createServer((req, res) => {
   let body = '';
@@ -36,13 +36,13 @@ const server = http.createServer((req, res) => {
   });
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const discovery = path.join(surfcore, 'embedding-service.json');
+const discovery = path.join(connectorStateDir, 'embedding-service.json');
 fs.writeFileSync(discovery, JSON.stringify({ schema: 1, apiVersion: 'v1', port: server.address().port, token: 't' }));
 const config = {
   enabled: true, model: 'bge-m3', modelSpace: 'bge-m3@1024-f16-v1',
   discoveryFile: discovery, batchSize: 2, maxEmbedPerTick: 10,
 };
-fs.writeFileSync(path.join(surfcore, 'config.json'), JSON.stringify({ memory: { mode: 'narrative' }, vectorMemory: config }));
+fs.writeFileSync(path.join(connectorStateDir, 'config.json'), JSON.stringify({ memory: { mode: 'narrative' }, vectorMemory: config }));
 
 const inbox = path.join(memoryDir, 'memory-inbox.jsonl');
 fs.writeFileSync(inbox, [
@@ -50,7 +50,7 @@ fs.writeFileSync(inbox, [
   JSON.stringify({ at: '2026-11-01T10:05:00+08:00', kind: 'group', senderId: '2', groupId: '9', sender: '群友', text: '今天聊了很多游戏的事' }),
 ].join('\n') + '\n');
 
-const mod = await import('../plugins/surfcore/lib/vector-memory.js?test=plugin');
+const mod = await import('../plugins/dsh-z-connector/lib/vector-memory.js?test=plugin');
 try {
   const first = await mod.runVectorMemoryMaintenance({ config: mod.vectorMemoryConfig() });
   assert.equal(first.ok, true, JSON.stringify(first));

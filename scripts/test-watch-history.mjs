@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appendWatch, readWatchHistory } from '../plugins/surfcore/tools/lib/watch-history.mjs';
+import { appendWatch, readWatchHistory } from '../plugins/dsh-z-connector/tools/lib/watch-history.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-watch-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-watch-'));
 const file = path.join(dir, 'watch-history.jsonl');
 const memoryFile = path.join(dir, 'bili-memory.json');
 const scoresFile = path.join(dir, 'scores.json');
@@ -115,15 +115,15 @@ try {
   assert.ok(merged.items.some((x) => x.bvid === 'BV1KXpN6QEJm'));
 
   // ── 接线契约：debrief / bili-watch / 角色迁移都要带上它 ─────────────────
-  const debrief = fs.readFileSync(path.join(root, 'plugins/surfcore/tools/commands/debrief.mjs'), 'utf8');
+  const debrief = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/tools/commands/debrief.mjs'), 'utf8');
   assert.ok(debrief.includes('appendWatch'), 'debrief 没有写观看历史');
-  assert.ok(debrief.includes('SURFCORE_WATCH_PARENT'), 'debrief 调 bili-watch 时没有传防重复标记');
-  const watch = fs.readFileSync(path.join(root, 'plugins/surfcore/tools/commands/bili-watch.mjs'), 'utf8');
+  assert.ok(debrief.includes('DSH_Z_CONNECTOR_WATCH_PARENT'), 'debrief 调 bili-watch 时没有传防重复标记');
+  const watch = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/tools/commands/bili-watch.mjs'), 'utf8');
   assert.ok(watch.includes('appendWatch'), 'bili-watch 没有写观看历史');
-  assert.ok(watch.includes('SURFCORE_WATCH_PARENT'), 'bili-watch 没有识别 debrief 的防重复标记');
+  assert.ok(watch.includes('DSH_Z_CONNECTOR_WATCH_PARENT'), 'bili-watch 没有识别 debrief 的防重复标记');
   const persona = fs.readFileSync(path.join(root, 'src/character-persona.js'), 'utf8');
   assert.ok(persona.includes('watch-history.jsonl'), '角色迁移/快照没有带上观看历史');
-  const client = fs.readFileSync(path.join(root, 'plugins/surfcore/lib/client.js'), 'utf8');
+  const client = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/lib/client.js'), 'utf8');
   assert.ok(client.includes('"/watch-history'), '设置页没有调用观看历史接口');
   assert.ok(client.includes('function WatchTab') || client.includes('const WatchTab'), '设置页没有观看历史页');
 

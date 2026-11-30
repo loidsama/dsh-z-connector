@@ -14,7 +14,7 @@ import fs from 'node:fs';
 
 import { sliceHead, clipText, wellFormed, isWellFormed, deepWellFormed } from '../src/safe-text.js';
 import { formatMaterialLine } from '../src/purpose-engine.js';
-import { createPetChatService } from '../plugins/surfcore/lib/pet-chat.js';
+import { createPetChatService } from '../plugins/dsh-z-connector/lib/pet-chat.js';
 
 let failures = 0;
 function test(name, run) {
@@ -103,7 +103,7 @@ await testAsync('pet-chat complete()：系统提示 / 用户消息里的孤立�
       return null;
     },
   };
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-safe-text-'));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-safe-text-'));
   try {
     const svc = createPetChatService({ ctx, stateDir, pluginLog: () => {} });
     const r = await svc.complete({ system: `最近在想的：突然想起「…折${HIGH_ONLY}…」`, user: `在吗${LOW_ONLY}` });

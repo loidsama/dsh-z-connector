@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {
   allocateQuotas, bvSetFromTexts, candidateScore, clampWeight, filterRecentlyPicked,
   normalizePreferences, preferenceHits, prunePickedMap, searchPlan, selectDiverse, splitTokens,
-} from '../plugins/surfcore/tools/lib/feed-core.mjs';
+} from '../plugins/dsh-z-connector/tools/lib/feed-core.mjs';
 
 const byKey = (entries) => Object.fromEntries(entries.map((entry) => [entry.key, entry]));
 const candidate = (bv, title, opts = {}) => ({
@@ -184,7 +184,7 @@ function quotaTester(labels, weights, n, perPref = 3, seed = 1) {
 
 // ── 接线契约：feed.mjs 必须真的接上观看历史/偏好权重/最近推过 ─────────────
 {
-  const source = fs.readFileSync(new URL('../plugins/surfcore/tools/commands/feed.mjs', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../plugins/dsh-z-connector/tools/commands/feed.mjs', import.meta.url), 'utf8');
   assert.ok(source.includes('readWatchHistory'), 'feed 没有接观看历史（会重复推刚看过的）');
   assert.ok(source.includes('feed-picks.json'), 'feed 没有记最近推过');
   assert.ok(source.includes('preferences?.weights'), 'feed 没有读 preferences.weights');
@@ -194,7 +194,7 @@ function quotaTester(labels, weights, n, perPref = 3, seed = 1) {
 
 // ── 游戏候选取样器也必须排除看过的视频（2026-10-23 原神/鸣潮又推旧片）──
 {
-  const gamefeed = fs.readFileSync(new URL('../plugins/surfcore/tools/commands/gamefeed.mjs', import.meta.url), 'utf8');
+  const gamefeed = fs.readFileSync(new URL('../plugins/dsh-z-connector/tools/commands/gamefeed.mjs', import.meta.url), 'utf8');
   assert.ok(gamefeed.includes('readWatchHistory'), 'gamefeed 没接观看历史');
   assert.ok(gamefeed.includes('gamefeed-picks.json'), 'gamefeed 没记最近推过');
   assert.ok(gamefeed.includes('已排除：看过'), 'gamefeed 没有输出排除统计');

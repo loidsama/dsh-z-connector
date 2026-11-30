@@ -10,7 +10,7 @@ const ok = (cond, label, extra = '') => {
   else { failures += 1; console.error(`❌ ${label} ${extra}`); }
 };
 
-const source = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+const source = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
 
 // DSH Theme provider 实际提供的 token（2026-11-01 通过 client Theme inspect 核对）
 const DSH_TOKENS = new Set([

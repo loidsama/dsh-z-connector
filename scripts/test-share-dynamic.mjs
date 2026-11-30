@@ -6,10 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   readShareState, lastDynamicAt, dynamicGapWait, mergeShareRecord,
-} from '../plugins/surfcore/tools/lib/share-dynamic.mjs';
-import { normalizeBiliConfig } from '../plugins/surfcore/lib/store.js';
+} from '../plugins/dsh-z-connector/tools/lib/share-dynamic.mjs';
+import { normalizeBiliConfig } from '../plugins/dsh-z-connector/lib/store.js';
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-share-dynamic-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-share-dynamic-'));
 
 // 读不存在的 / 损坏的文件 → 空对象，不抛
 assert.deepEqual(readShareState(path.join(tmpDir, 'nope.json')), {});
@@ -47,7 +47,7 @@ assert.equal(merged.share.bvid, 'BV1zz411c7mF');
 assert.equal(merged.share.chars, 42);
 
 // 命令接线契约（防止以后又把“卡片/间隔/分享额度”删掉）
-const cmd = fs.readFileSync(new URL('../plugins/surfcore/tools/commands/share-dynamic.mjs', import.meta.url), 'utf8');
+const cmd = fs.readFileSync(new URL('../plugins/dsh-z-connector/tools/commands/share-dynamic.mjs', import.meta.url), 'utf8');
 assert.ok(cmd.includes('findVideoDynamic'));
 assert.ok(cmd.includes('createForward'));
 assert.ok(cmd.includes('dynamicGapWait'));
@@ -55,7 +55,7 @@ assert.ok(cmd.includes('recordQuota'));
 assert.ok(cmd.includes('--allow-text'));
 assert.ok(cmd.includes('daily-dynamic.json'));
 
-const registry = fs.readFileSync(new URL('../plugins/surfcore/tools/bili.mjs', import.meta.url), 'utf8');
+const registry = fs.readFileSync(new URL('../plugins/dsh-z-connector/tools/bili.mjs', import.meta.url), 'utf8');
 assert.ok(registry.includes("'share-dynamic'"));
 
 // 默认分享方式 = dynamic；旧 comment/dm 仍保留

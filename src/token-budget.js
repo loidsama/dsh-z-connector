@@ -1,5 +1,5 @@
 /**
- * 每日 token 额度：SurfCore 的统一账本口径（2026-10-23 用户定）。
+ * 每日 token 额度：DSH-Z-Connector 的统一账本口径（2026-10-23 用户定）。
  *
  * 为什么单独一个模块、而不是散在桥接和插件里：
  *   · QQ 桥接要按额度决定「还要不要唤醒」，B站 调度器要决定「还要不要叫醒」，
@@ -10,7 +10,7 @@
  *   · 提醒「每天只有第一次」必须落盘，不能只存在内存：DSH 重启 / 插件热重载
  *     之后同一天不能再弹第二次。
  *
- * 文件都放在 <DSH_HOME>/surfcore/：
+ * 文件都放在 <DSH_HOME>/dsh-z-connector/：
  *   token-budget.json        额度（用户可改；设置页写）
  *   token-alert.json         当天已经提醒过的记录（只写一次/天）
  *   token-usage-daily.json   插件侧实时用量快照（QQ 桥接读它做闸门）
@@ -204,11 +204,11 @@ export function localDayKey(now = Date.now()) {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-/** SurfCore 共享状态目录（默认 ~/.dsh/surfcore，可用 DSH_HOME 覆盖）。 */
-export function surfcoreDir(env = process.env) {
+/** DSH-Z-Connector 共享状态目录（默认 ~/.dsh/dsh-z-connector，可用 DSH_HOME 覆盖）。 */
+export function connectorDir(env = process.env) {
   const home = env.USERPROFILE || env.HOME || os.homedir();
   const dshHome = env.DSH_HOME || path.join(home, '.dsh');
-  return path.join(dshHome, 'surfcore');
+  return path.join(dshHome, 'dsh-z-connector');
 }
 
 function readJsonFile(file, fallback) {
@@ -281,7 +281,7 @@ export function readDailyUsage(dir, day = localDayKey()) {
 }
 
 /** 写当天用量快照；total 永远由三类相加得出，避免调用方漏算。 */
-export function writeDailyUsage(dir, usage, { day = localDayKey(), at = Date.now(), source = 'surfcore-plugin', sessions } = {}) {
+export function writeDailyUsage(dir, usage, { day = localDayKey(), at = Date.now(), source = 'dsh-z-connector-plugin', sessions } = {}) {
   const normalized = normalizeUsage(usage);
   const record = {
     day,

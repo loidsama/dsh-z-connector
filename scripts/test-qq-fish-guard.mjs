@@ -2,7 +2,7 @@
 // 数据来自桥接写进 social-v2.json 的 fishGuardLog / fishGuard / lastFishGuard；
 // 这里只测纯函数，不碰真实状态。
 import assert from 'node:assert/strict';
-import { summarizeQqFishGuard } from '../plugins/surfcore/lib/qq-fish-guard.js';
+import { summarizeQqFishGuard } from '../plugins/dsh-z-connector/lib/qq-fish-guard.js';
 import { appendFishGuardTrigger } from '../src/fish-guard.js';
 
 const now = new Date('2026-10-23T08:40:00+08:00').getTime();

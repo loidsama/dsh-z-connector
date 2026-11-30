@@ -35,7 +35,7 @@ try {
   await h.sendWakePromptV2('private:123', 'proactiveCheck');
   assert.ok(h.calls.created.length > createdBefore, '通道健康且未暂停时应创建会话');
 
-  const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+  const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
   assert.match(client, /SnowLuma 连接异常/, 'UI 必须显示 SnowLuma 断线原因和建议');
 
   console.log('✅ SnowLuma 通道闸门通过（断开/暂停均不创建 DSH 会话）');

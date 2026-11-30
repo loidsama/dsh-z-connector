@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const client = fs.readFileSync('plugins/surfcore/lib/client.js', 'utf8');
-const index = fs.readFileSync('plugins/surfcore/lib/index.js', 'utf8');
+const client = fs.readFileSync('plugins/dsh-z-connector/lib/client.js', 'utf8');
+const index = fs.readFileSync('plugins/dsh-z-connector/lib/index.js', 'utf8');
 const bridge = fs.readFileSync('src/bridge.js', 'utf8');
 
 assert.match(client, /api\("\/dsh\/model"\)/, '设置页必须请求宿主 /dsh/model');

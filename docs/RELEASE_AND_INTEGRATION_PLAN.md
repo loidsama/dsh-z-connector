@@ -13,18 +13,18 @@
 | **1. 安装与分发（方案 A）** | 通过 **GitHub Releases** 发布完整压缩包，内置 `install.bat` 一键安装脚本 | 用户解压后双击（或命令行执行）`install.bat`，自动完成环境预检、`npm install`、默认配置初始化、MCP 服务写入、DSH bundle 注册与链接挂载。 |
 | **2. Zapp 接入方式** | **Project Z App 原生提供 MCP Server**；Connector 负责连接配置、DSH 注册与生命周期管理 | **严禁重复造轮子**：Connector 不重复封装或重写 Zapp 已提供的业务工具，仅负责管理连接参数、向 DSH 注入 MCP 客户端配置、控制会话工具白名单前缀及监控连接运行状态。 |
 | **3. 版本检查与更新** | 基于 **GitHub Releases** 的版本检查与安全暂存更新 | 支持 `stable`（正式 Release）与 `dev`（Pre-release）双通道检查；下载后校验 `release/install-manifest.json` SHA256，在 DSH 退出后原子覆盖代码并完整保留用户配置与状态数据。 |
-| **4. 未来扩展预留** | 预留 **DSH 插件市场（Marketplace）** 单包安装适配能力 | 本阶段不实施大规模单包化重构；通过保持运行时状态目录外置（`~/.dsh/surfcore`）与声明式 MCP 配置解耦，确保未来扩展单包分发时零数据迁移、零协议破坏。 |
+| **4. 未来扩展预留** | 预留 **DSH 插件市场（Marketplace）** 单包安装适配能力 | 本阶段不实施大规模单包化重构；通过保持运行时状态目录外置（`~/.dsh/dsh-z-connector`）与声明式 MCP 配置解耦，确保未来扩展单包分发时零数据迁移、零协议破坏。 |
 
 ---
 
 ## 二、现有仓库架构与脚本一致性审查
 
-结合当前仓库真实源码（`scripts/setup-dsh.mjs`、`scripts/uninstall.mjs`、`plugins/surfcore/qq-tool-restrict.mjs`、`plugins/surfcore/lib/updates.js`、`scripts/release-manifest.mjs`、`scripts/apply-update.mjs`），现状核查结论如下：
+结合当前仓库真实源码（`scripts/setup-dsh.mjs`、`scripts/uninstall.mjs`、`plugins/dsh-z-connector/qq-tool-restrict.mjs`、`plugins/dsh-z-connector/lib/updates.js`、`scripts/release-manifest.mjs`、`scripts/apply-update.mjs`），现状核查结论如下：
 
 ### 2.1 已经对齐且可直接复用的基础能力
 
 1. **免管理员权限的双层目录挂载（`scripts/setup-dsh.mjs`）**
-   - 已实现通过 Windows `junction` 建立 `~/.dsh/plugins/surfcore` → `<安装目录>/plugins/surfcore` 及 `~/.dsh/profiles/<profile>/node_modules/surfcore` 双层链接，修改前自动备份 `package.json` 与 `cordis.patch.yml`，并在 `dsh plugin install` 校验失败时自动回滚。
+   - 已实现通过 Windows `junction` 建立 `~/.dsh/plugins/dsh-z-connector` → `<安装目录>/plugins/dsh-z-connector` 及 `~/.dsh/profiles/<profile>/node_modules/dsh-z-connector` 双层链接，修改前自动备份 `package.json` 与 `cordis.patch.yml`，并在 `dsh plugin install` 校验失败时自动回滚。
 2. **基于 SHA256 清单的离线/在线校验机制（`scripts/release-manifest.mjs`）**
    - 已支持生成 `release/install-manifest.json`，并在非 Git 目录（即 GitHub Releases ZIP 解压目录）自动切换为版本号比对与 `.installed-manifest.json` 自愈补登记（见 `updates.js` 第 370–405 行）。
 3. **跨进程退出后安全覆盖机制（`scripts/apply-update.mjs`）**
@@ -56,8 +56,8 @@ flowchart TD
     end
 
     subgraph Connector["DSH-Z-Connector（本仓库发布包）"]
-        GUI["统一配置与监控 GUI<br/>(plugins/surfcore/lib/client.js)"]
-        Host["Connector 插件宿主与路由层<br/>(plugins/surfcore/lib/index.js)"]
+        GUI["统一配置与监控 GUI<br/>(plugins/dsh-z-connector/lib/client.js)"]
+        Host["Connector 插件宿主与路由层<br/>(plugins/dsh-z-connector/lib/index.js)"]
         MCPMgr["外部 MCP 连接与生命周期管理器<br/>(配置校验 / DSH 注册 / 健康探活 / 权限前缀)"]
         Core["会话路由、流式/主动消息与安全护栏<br/>(src/dsh-client.js + src/bridge.js + qq-tool-restrict)"]
         MemMgr["Memory Management Layer<br/>(MemoryProviderManager · MPP v1.0)"]
@@ -97,7 +97,7 @@ flowchart TD
 
 ## 四、Zapp（Project Z App）原生 MCP 接入详细设计
 
-### 4.1 配置模型设计（存储在 `~/.dsh/surfcore/config.json`）
+### 4.1 配置模型设计（存储在 `~/.dsh/dsh-z-connector/config.json`）
 
 在合体层配置 `unified` 中新增通用外部 MCP 客户端托管节点 `externalMcp`（其中内置 `zapp` 标准配置槽位，同时支持未来扩展其他原生 MCP 服务）：
 
@@ -145,7 +145,7 @@ flowchart TD
    - 默认情况下，公开社交群聊预设（`qq-chat` / `qq-chat-v2`）中 `allowInQqChat = false`，防止群友通过诱导话术间接操作用户在 Zapp 中的私人工具；
    - 仅当用户在 GUI 中显式勾选授权，或在主人私聊 / Zapp 专属会话中，才向工具守卫放行 `mcp__zapp__*` 命名空间。
 3. **GUI 配置界面**：
-   - 在 SurfCore 设置窗口提供清晰的 **Zapp 连接卡片**：包含启用开关、传输方式切换（本地 HTTP/SSE 地址 或 本地可执行文件「浏览…」选择）、访问令牌密码框、「测试连接」按钮、「同步到 DSH（需重启 DSH 生效）」按钮及实时连接状态指示灯。
+   - 在 DSH-Z-Connector 设置窗口提供清晰的 **Zapp 连接卡片**：包含启用开关、传输方式切换（本地 HTTP/SSE 地址 或 本地可执行文件「浏览…」选择）、访问令牌密码框、「测试连接」按钮、「同步到 DSH（需重启 DSH 生效）」按钮及实时连接状态指示灯。
 
 ---
 
@@ -167,7 +167,7 @@ dsh-z-connector/
 ├── .npmrc                      # legacy-peer-deps=true 确保不同 npm 版本平滑安装
 ├── LICENSE / README.md / CHANGELOG.md / RULES.md
 ├── src/                        # 核心客户端、桥接、MPP v1.0 记忆管理层与内置 Provider
-├── plugins/surfcore/           # DSH 插件宿主、GUI 面板与预设补丁
+├── plugins/dsh-z-connector/           # DSH 插件宿主、GUI 面板与预设补丁
 ├── dsh/agent-presets/          # Agent 预设权威源文件
 ├── scripts/                    # setup-dsh.mjs / apply-update.mjs / uninstall.mjs / 自检脚本
 ├── examples/                   # Memory Provider 第三方开发模板等示例
@@ -189,9 +189,9 @@ dsh-z-connector/
    - 若 `config.json` 不存在，自动从 `config.example.json` 复制生成（若已存在则原样保留，绝不覆盖用户配置）。
    - 若存在 `release/install-manifest.json` 且无 `.git` 目录，自动写入 `.installed-manifest.json` 与 `.installed-meta.json`（记录当前安装版本 `0.1.0`），使后续在线更新具备完整归属证据。
 4. **阶段 4：执行 DSH 注册与 MCP 挂载**
-   - 调用 `node scripts/setup-dsh.mjs`：自动识别当前活动的 DSH profile（如 `desktop` 或 `web`），备份原 profile 配置，创建 `surfcore` 双层 `junction`，写入托管 MCP 服务配置，并调用 `dsh plugin install` 验证完整性（异常自动回滚）。
+   - 调用 `node scripts/setup-dsh.mjs`：自动识别当前活动的 DSH profile（如 `desktop` 或 `web`），备份原 profile 配置，创建 `dsh-z-connector` 双层 `junction`，写入托管 MCP 服务配置，并调用 `dsh plugin install` 验证完整性（异常自动回滚）。
 5. **阶段 5：安装结果摘要与下一步提示**
-   - 打印清晰的安装成功清单（挂载的 profile 名称、配置文件路径、如何打开「DSH → 设置 → SurfCore」配置 Zapp / 记忆模块 / 通道），并保持窗口等待用户按键关闭。
+   - 打印清晰的安装成功清单（挂载的 profile 名称、配置文件路径、如何打开「DSH → 设置 → DSH-Z-Connector」配置 Zapp / 记忆模块 / 通道），并保持窗口等待用户按键关闭。
 
 ---
 
@@ -201,8 +201,8 @@ dsh-z-connector/
 
 每次发布新版本 `vX.Y.Z` 时遵循固定原子步骤（可由本地脚本 `scripts/pack-release.mjs` 或 GitHub Actions 自动执行）：
 
-1. `node scripts/version.mjs bump <X.Y.Z>` 同步更新根 `package.json`、`plugins/surfcore/package.json` 与 `README.md` 版本表，并在 `CHANGELOG.md` 补充变更说明。
-2. 运行全量门禁：`npm run test:audit`、`npm --prefix plugins/surfcore test`、`npm run privacy-scan:strict`。
+1. `node scripts/version.mjs bump <X.Y.Z>` 同步更新根 `package.json`、`plugins/dsh-z-connector/package.json` 与 `README.md` 版本表，并在 `CHANGELOG.md` 补充变更说明。
+2. 运行全量门禁：`npm run test:audit`、`npm --prefix plugins/dsh-z-connector test`、`npm run privacy-scan:strict`。
 3. 运行 `node scripts/release-manifest.mjs` 生成与当前发布字节完全一致的 `release/install-manifest.json`。
 4. 构建干净的发布归档 `dsh-z-connector-vX.Y.Z.zip`，打 Git Tag `vX.Y.Z` 并推送到 GitHub Releases。
 
@@ -212,10 +212,10 @@ dsh-z-connector/
    - **稳定通道（`stable`，默认）**：优先通过 `github.com/<owner>/<repo>/releases/latest` 302 重定向获取最新正式 Release Tag（零 GitHub API 配额消耗），限流或不可达时回退 GitHub Releases API；按 SemVer 与本地 `package.json` 比较。
    - **测试通道（`dev`，可选）**：仅匹配标记为 `prerelease: true` 的 `vX.Y.Z-dev.N` 构建，不打扰正式通道用户。
 2. **下载与离线完整性校验**
-   - 下载 Release 压缩包至 `~/.dsh/surfcore/staging/`，解压后读取新包内的 `release/install-manifest.json` 逐文件计算 SHA256；任何文件缺失或哈希不符立即中止并清理暂存目录。
+   - 下载 Release 压缩包至 `~/.dsh/dsh-z-connector/staging/`，解压后读取新包内的 `release/install-manifest.json` 逐文件计算 SHA256；任何文件缺失或哈希不符立即中止并清理暂存目录。
    - 对比本地 `.installed-manifest.json` 检查用户是否手工修改过代码文件；若有本地修改默认拦截并列出文件名，仅在用户确认「先备份再覆盖」后继续。
 3. **退出后应用与依赖同步（`apply-update.mjs`）**
-   - DSH 退出后由后台更新助手通过 `robocopy /E /IS /IT` 覆盖代码文件，严格排除用户数据目录（`config.json`、`bili.config.json`、`state/`、`backups/`、`roles/`、`~/.dsh/surfcore/`）。
+   - DSH 退出后由后台更新助手通过 `robocopy /E /IS /IT` 覆盖代码文件，严格排除用户数据目录（`config.json`、`bili.config.json`、`state/`、`backups/`、`roles/`、`~/.dsh/dsh-z-connector/`）。
    - **依赖与预设自检**：比较新旧 `package-lock.json` 与 `dsh/agent-presets/` 哈希；若新版新增了 npm 依赖或更新了预设补丁，更新助手自动补跑一次 `npm.cmd install --prefer-offline` 与 `node scripts/setup-dsh.mjs`（失败写入结构化日志并在下次打开 GUI 时给出「一键完成更新收尾」按钮）。
 
 ---
@@ -227,9 +227,9 @@ dsh-z-connector/
 为使未来 `v0.2+` 版本能够在不破坏现有用户数据的前提下平滑支持 DSH 插件市场单包安装，当前架构保持以下三项解耦约束：
 
 1. **状态与代码彻底分离（已满足）**
-   - 插件所有配置、角色档案、记忆模块安装目录（`memory-providers/`）及记忆持久化沙箱（`memory-providers-data/`）全部存放在 `~/.dsh/surfcore/` 下，不写入仓库代码目录。未来用户从方案 A 迁移到插件市场版时，原有记忆与配置 100% 原地继承。
+   - 插件所有配置、角色档案、记忆模块安装目录（`memory-providers/`）及记忆持久化沙箱（`memory-providers-data/`）全部存放在 `~/.dsh/dsh-z-connector/` 下，不写入仓库代码目录。未来用户从方案 A 迁移到插件市场版时，原有记忆与配置 100% 原地继承。
 2. **核心引擎无根路径硬编码（保持约束）**
-   - `src/memory-provider-*.js`、`src/external-channel-contract.js`、`src/memory-card.js`、`src/vector-memory.js` 等核心模块均通过入参接收目录路径与配置，不硬编码 `process.cwd()`。未来只需新增打包构建脚本（在 `prepack` 阶段将 `src/` 内聚复制到 `plugins/surfcore/vendor/` 并重写导入路径）即可生成独立自包含的 Marketplace npm 包。
+   - `src/memory-provider-*.js`、`src/external-channel-contract.js`、`src/memory-card.js`、`src/vector-memory.js` 等核心模块均通过入参接收目录路径与配置，不硬编码 `process.cwd()`。未来只需新增打包构建脚本（在 `prepack` 阶段将 `src/` 内聚复制到 `plugins/dsh-z-connector/vendor/` 并重写导入路径）即可生成独立自包含的 Marketplace npm 包。
 3. **声明式 MCP 注册逻辑复用（在 G2 中同步落实）**
    - 将 `setup-dsh.mjs` 中的 MCP 配置生成逻辑抽为纯数据/函数模块，既可供当前 `install.bat` 离线调用，也可供未来插件市场版在首次加载时由宿主引导注册。
 

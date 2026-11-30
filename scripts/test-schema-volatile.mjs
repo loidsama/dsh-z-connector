@@ -21,7 +21,7 @@ const source = fs.readFileSync('src/bridge.js', 'utf8');
 assert.ok(source.includes('function settingFromDshNamespace'), 'bridge 必须有 settings 读取入口');
 assert.ok(source.includes("typeof value.get === 'function'"), 'bridge 的 settings 读取必须拆 volatile');
 assert.ok(source.includes('settingFromDshNamespace(ns, \'mode\')'), 'mode 读取必须走拆包');
-const plugin = fs.readFileSync('plugins/surfcore/lib/index.js', 'utf8');
+const plugin = fs.readFileSync('plugins/dsh-z-connector/lib/index.js', 'utf8');
 assert.ok(plugin.includes('unwrapSchemaValue(raw.mode)'), '设置页 dshSetting.mode 必须拆包');
 assert.ok(plugin.includes('unwrapSchemaValue(raw.ownerQQ)'), '设置页 dshSetting.ownerQQ 必须拆包');
 console.log('✅ schemastery volatile 拆包测试通过');

@@ -1,6 +1,6 @@
 /**
  * 生成 A+B 账单：
- *   ~/.dsh/surfcore/billing/
+ *   ~/.dsh/dsh-z-connector/billing/
  *     index.md
  *     characters/<id>/summary.md
  *     conversations/<group|private>.md
@@ -26,7 +26,7 @@ import { readCurrentCharacter } from '../src/character-persona.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dshHome = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
-const surfcoreHome = path.join(dshHome, 'surfcore');
+const connectorHome = path.join(dshHome, 'dsh-z-connector');
 
 function readText(file) {
   try { return fs.readFileSync(file, 'utf8'); } catch { return ''; }
@@ -58,10 +58,10 @@ function writeAtomic(file, text) {
 
 function parseArgs(argv) {
   const out = {
-    out: path.join(surfcoreHome, 'billing'),
+    out: path.join(connectorHome, 'billing'),
     ledger: path.join(root, 'state', 'token-usage.jsonl'),
     bridge: path.join(root, 'state', 'context-telemetry-bridge.jsonl'),
-    plugin: path.join(surfcoreHome, 'context-telemetry-plugin.jsonl'),
+    plugin: path.join(connectorHome, 'context-telemetry-plugin.jsonl'),
   };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--out') out.out = argv[++i] ?? out.out;
@@ -75,7 +75,7 @@ function parseArgs(argv) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const current = (() => { try { return readCurrentCharacter(); } catch { return null; } })();
-  const index = readJson(path.join(surfcoreHome, 'characters', 'index.json'), { characters: [] });
+  const index = readJson(path.join(connectorHome, 'characters', 'index.json'), { characters: [] });
   const characterCount = Array.isArray(index?.characters) ? index.characters.length : 0;
   const currentCharacterId = String(current?.id ?? '');
   const currentCharacterName = String(current?.name ?? '');

@@ -1,6 +1,6 @@
 # 角色卡：示例角色
 
-> 这是一张**空白模板**：复制到 `~/.dsh/surfcore/characters/<id>/persona.md`（或在设置页「角色」里新建），
+> 这是一张**空白模板**：复制到 `~/.dsh/dsh-z-connector/characters/<id>/persona.md`（或在设置页「角色」里新建），
 > 然后把下面这些占位符换成你自己的。真实的人格卡不会进这个仓库。
 
 ## 一、你是谁
@@ -26,7 +26,7 @@
 
 ## 怎么用
 
-1. **目录**：`~/.dsh/surfcore/characters/<id>/`，`id` 只能是小写字母/数字/`_`/`-`，最长 40。
+1. **目录**：`~/.dsh/dsh-z-connector/characters/<id>/`，`id` 只能是小写字母/数字/`_`/`-`，最长 40。
 2. **必填**：`persona.md`（本文件）+ `character.json`（见同目录示例）。
 3. **记忆**：`memory/memory-card.json` 一开始可以是空壳（见 `memory/` 里的示例），
    之后由插件每 10 分钟从 inbox 摄取、衰减、压缩——**不要手写 records**。

@@ -102,8 +102,8 @@ assert.ok(dailyOnly.text.includes('核心正文ABC'), '没有语气层时必须�
 
 // 三个注入点都必须走同一套分层逻辑，不能在 UI 分层后桥接仍读单卡。
 const bridge = fs.readFileSync(path.resolve('src/bridge.js'), 'utf8');
-const scheduler = fs.readFileSync(path.resolve('plugins/surfcore/lib/scheduler.js'), 'utf8');
-const pet = fs.readFileSync(path.resolve('plugins/surfcore/lib/pet-chat.js'), 'utf8');
+const scheduler = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/scheduler.js'), 'utf8');
+const pet = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/pet-chat.js'), 'utf8');
 for (const [name, src] of [['bridge', bridge], ['scheduler', scheduler], ['pet', pet]]) {
   assert.ok(src.includes('composePersonaLayers'), `${name} 没有接人格分层组合`);
   assert.ok(src.includes('readPersonaLayerText'), `${name} 没有读人格分层文件`);
@@ -129,21 +129,21 @@ assert.ok(pet.includes("personaMode: split ? 'tone' : 'full'") && pet.includes("
 
 // 回归（2026-10-31）：保存全部不能把语气层写进人格核心。
 {
-  const index = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+  const index = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
   assert.ok(index.includes("layer === 'tone'"), '服务端必须有 tone 保存分支（否则落到 core）');
   assert.ok(index.includes('tone: layers.tone'), '层路径必须包含 tone');
   assert.ok(index.includes('tone: { path: paths.tone'), 'GET /persona 必须返回 tone 文本');
-  const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+  const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
   assert.ok(client.includes('origTone'), '客户端保存前要知道原层有没有内容，不能盲写空层');
 }
 
 // 整卡 / 拆分双通道（2026-11-06）。
 {
   const cp = fs.readFileSync(path.resolve('src/character-persona.js'), 'utf8');
-  const index = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+  const index = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
   const bridge = fs.readFileSync(path.resolve('src/bridge.js'), 'utf8');
-  const store = fs.readFileSync(path.resolve('plugins/surfcore/lib/store.js'), 'utf8');
-  const client2 = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+  const store = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/store.js'), 'utf8');
+  const client2 = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
   assert.ok(cp.includes('persona.full.md') && cp.includes("kind === 'full'"), '人格系统必须支持整卡文件与 full 层读取');
   assert.ok(index.includes("layer === 'full'") && index.includes('full: { path: paths.full'), 'API 必须支持保存/读取整卡层');
   assert.ok(bridge.includes('personaInjectionMode()') && bridge.includes("mode === 'split'"), '桥接必须按 persona.mode 选择整卡/拆分注入');

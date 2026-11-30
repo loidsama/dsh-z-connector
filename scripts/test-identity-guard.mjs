@@ -18,7 +18,7 @@ import {
 } from '../src/identity-guard.js';
 import {
   assertOutboundIdentitySafe, collectProtectedIdentities,
-} from '../plugins/surfcore/tools/lib/outbound-guard.mjs';
+} from '../plugins/dsh-z-connector/tools/lib/outbound-guard.mjs';
 
 let failures = 0;
 function test(name, run) {
@@ -84,7 +84,7 @@ try {
   }));
 
   test('受保护名单 = 主人 QQ/mid + 对齐表里别人的号；自己的 B站 mid 不拦', () => {
-    const ids = collectProtectedIdentities({ surfcoreDir: temp });
+    const ids = collectProtectedIdentities({ connectorDir: temp });
     for (const wanted of ['3287064288', '37634003', '111222333', '99887766', '444555666']) {
       assert.ok(ids.includes(wanted), `缺少 ${wanted}`);
     }
@@ -92,10 +92,10 @@ try {
   });
 
   test('assertOutboundIdentitySafe：泄露就抛，干净就放行', () => {
-    assert.throws(() => assertOutboundIdentitySafe('看主人的空间 37634003', { surface: 'B站 评论', surfcoreDir: temp }), /B站 评论/);
-    assert.throws(() => assertOutboundIdentitySafe('QQ 111222333', { surface: 'B站 私信', surfcoreDir: temp }), /B站 私信/);
-    assert.equal(assertOutboundIdentitySafe('这视频真好看，2026 年还能看到', { surfcoreDir: temp }).ok, true);
-    assert.equal(assertOutboundIdentitySafe('我的空间 space.bilibili.com/1483638708', { surfcoreDir: temp }).ok, true);
+    assert.throws(() => assertOutboundIdentitySafe('看主人的空间 37634003', { surface: 'B站 评论', connectorDir: temp }), /B站 评论/);
+    assert.throws(() => assertOutboundIdentitySafe('QQ 111222333', { surface: 'B站 私信', connectorDir: temp }), /B站 私信/);
+    assert.equal(assertOutboundIdentitySafe('这视频真好看，2026 年还能看到', { connectorDir: temp }).ok, true);
+    assert.equal(assertOutboundIdentitySafe('我的空间 space.bilibili.com/1483638708', { connectorDir: temp }).ok, true);
   });
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
@@ -111,7 +111,7 @@ test('B站 写操作（评论/私信/动态/分享）都接了身份闸', () => 
     'share-dynamic.mjs': 'B站 动态',
   };
   for (const [file, surface] of Object.entries(files)) {
-    const source = fs.readFileSync(path.join(root, 'plugins', 'surfcore', 'tools', 'commands', file), 'utf8');
+    const source = fs.readFileSync(path.join(root, 'plugins', 'dsh-z-connector', 'tools', 'commands', file), 'utf8');
     assert.ok(source.includes("from '../lib/outbound-guard.mjs'"), `${file} 没有引用身份闸`);
     assert.ok(source.includes('assertOutboundIdentitySafe'), `${file} 没有调用身份闸`);
     assert.ok(source.includes(surface), `${file} 没有标明 surface=${surface}`);

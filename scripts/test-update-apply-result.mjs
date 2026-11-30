@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-apply-'));
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-apply-'));
 let failures = 0;
 const ok = (cond, label, extra = '') => {
   if (cond) console.log(`✅ ${label}`);
@@ -17,17 +17,17 @@ const ok = (cond, label, extra = '') => {
 function makeTarget(name, version = '0.6.22', { withMeta = false } = {}) {
   const dir = path.join(base, name);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'surfcore', version }));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'dsh-z-connector', version }));
   if (withMeta) fs.writeFileSync(path.join(dir, '.installed-meta.json'), JSON.stringify({ version, sha: 'deadbeef' }));
   return dir;
 }
 
 function makeZip({ withManifest = true, extraMissing = [], corrupt = [], version = '0.7.0' } = {}) {
-  const src = path.join(base, 'zip-src', 'surfcore-main');
+  const src = path.join(base, 'zip-src', 'dsh-z-connector-main');
   fs.rmSync(path.join(base, 'zip-src'), { recursive: true, force: true });
-  fs.mkdirSync(path.join(src, 'plugins', 'surfcore'), { recursive: true });
-  fs.writeFileSync(path.join(src, 'package.json'), JSON.stringify({ name: 'surfcore', version }));
-  fs.writeFileSync(path.join(src, 'plugins', 'surfcore', 'package.json'), JSON.stringify({ name: 'surfcore-plugin', version }));
+  fs.mkdirSync(path.join(src, 'plugins', 'dsh-z-connector'), { recursive: true });
+  fs.writeFileSync(path.join(src, 'package.json'), JSON.stringify({ name: 'dsh-z-connector', version }));
+  fs.writeFileSync(path.join(src, 'plugins', 'dsh-z-connector', 'package.json'), JSON.stringify({ name: 'dsh-z-connector-plugin', version }));
   if (withManifest) {
     const files = {};
     const walk = (dir, rel = '') => {
@@ -72,12 +72,12 @@ function stubFetch(handler) {
 }
 
 try {
-  const { createUpdatesService } = await import('../plugins/surfcore/lib/updates.js');
+  const { createUpdatesService } = await import('../plugins/dsh-z-connector/lib/updates.js');
 
   const mkService = (dir, extra = {}) => createUpdatesService({
     stateDir: path.join(dir, '.state'),
     components: () => [{
-      id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test',
+      id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test',
       archiveUrl: 'https://example.com/archive/main.zip', ...extra,
     }],
     pluginLog: () => {},
@@ -85,7 +85,7 @@ try {
 
   // 0) 下载失败分类（2026-10-31：慢网超时被误报成 write-failed）
   {
-    const { classifyDownloadFailure } = await import('../plugins/surfcore/lib/updates.js');
+    const { classifyDownloadFailure } = await import('../plugins/dsh-z-connector/lib/updates.js');
     ok(classifyDownloadFailure({ aborted: true }).code === 'download.timeout', 'abort → download.timeout');
     ok(classifyDownloadFailure({ httpStatus: 404 }).code === 'download.http-404', 'HTTP 404 → download.http-404');
     ok(classifyDownloadFailure({ fsError: true }).code === 'download.write-failed', 'fs 错误 → download.write-failed');
@@ -98,15 +98,15 @@ try {
     const dir = makeTarget('dl-404', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch(async (u) => (u.includes('/archive/') ? new Response('nope', { status: 404 }) : undefined));
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false, '404：ok=false');
       ok(row.code === 'download.http-404', '404：code=download.http-404', String(row.code));
       ok(typeof row.hint === 'string' && row.hint.length > 0, '404：带建议', String(row.hint));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 2) 下载超时 → download.timeout
@@ -121,14 +121,14 @@ try {
       }
       return undefined;
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.code === 'download.timeout', '超时：code=download.timeout', String(row.code));
       ok(row.status === 'failed', '超时：status=failed');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3) 包损坏（不是 zip）→ verify.unzip-failed
@@ -136,17 +136,17 @@ try {
     const dir = makeTarget('bad-zip', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch(async (u) => (u.includes('/archive/') ? new Response(Buffer.from('this is not a zip'), { status: 200 }) : undefined));
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false, '坏包：ok=false');
       // 坏包可能表现为"解压报错"或"解压出空目录"，两者都属于校验阶段失败
       ok(row.code === 'verify.unzip-failed' || row.code === 'verify.bad-archive', '坏包：code 属于校验失败', String(row.code));
       ok(row.stage === 'verify', '坏包：stage=verify', String(row.stage));
       ok(typeof row.hint === 'string' && row.hint.length > 0, '坏包：带建议');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 4) 更新助手缺失 → stage.helper-missing
@@ -154,15 +154,15 @@ try {
     const dir = makeTarget('no-helper', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch();
-    process.env.SURFCORE_UPDATE_HELPER = path.join(base, 'no-such-helper.mjs');
+    process.env.DSH_Z_CONNECTOR_UPDATE_HELPER = path.join(base, 'no-such-helper.mjs');
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false, '助手缺失：ok=false');
       ok(row.code === 'stage.helper-missing', '助手缺失：code=stage.helper-missing', String(row.code));
       ok(typeof row.hint === 'string' && row.hint.length > 0, '助手缺失：带建议');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_HELPER; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_HELPER; }
   }
 
   // 5) 正常暂存 → pending_restart（不是已更新）
@@ -170,10 +170,10 @@ try {
     const dir = makeTarget('staged', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch();
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === true, '暂存：ok=true');
       ok(row.status === 'pending_restart', '暂存：status=pending_restart', String(row.status));
@@ -181,7 +181,7 @@ try {
       ok(r.updated === 0, '暂存：updated=0（不算已更新）', String(r.updated));
       ok(r.pendingRestart === 1, '暂存：pendingRestart=1');
       ok(fs.existsSync(path.join(dir, '.state', 'updates-pending.json')), '暂存：pending 文件已写');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.4) 清单哈希与包内内容不符（发布包自身不一致）→ 确定性失败，别让用户反复点
@@ -190,10 +190,10 @@ try {
     const dir = makeTarget('bad-hash', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch(async (u) => (u.includes('/archive/') ? new Response(ZIP_BAD_HASH, { status: 200 }) : undefined));
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false && row.code === 'verify.staging-mismatch', '哈希不符：code=verify.staging-mismatch', JSON.stringify(row));
       ok(row.deterministic === true, '哈希不符：标为确定性失败（重试无效）', String(row.deterministic));
@@ -201,7 +201,7 @@ try {
       ok(String(row.hint).includes('手动下载'), '哈希不符：建议手动下载', String(row.hint));
       const la = svc.status().lastApply;
       ok(la?.deterministic === true && Number(la?.mismatchCount) >= 1, '常驻失败状态带 mismatchCount', JSON.stringify(la));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.5) 清单里有包内不存在的文件（旧清单/分支差异）→ 不能因此判失败
@@ -210,13 +210,13 @@ try {
     const dir = makeTarget('staging-missing', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch(async (u) => (u.includes('/archive/') ? new Response(ZIP_MISSING, { status: 200 }) : undefined));
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       ok(r.results[0].ok === true, '清单缺文件：不判失败（交集校验）', JSON.stringify(r.results[0]));
       ok(r.results[0].status === 'pending_restart', '清单缺文件：仍能进入待重启');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.55) 下载走 codeload 直连；codeload 失败自动换 github 归档（不押单一域名）
@@ -227,17 +227,17 @@ try {
     const restore = stubFetch(async (u) => {
       if (u.includes('codeload.github.com')) { seen.push(u); return new Response('down', { status: 500 }); }
       if (u.includes('/archive/refs/tags/')) { seen.push(u); return new Response(ZIP, { status: 200 }); }
-      if (u.includes('/releases/latest')) return new Response(null, { status: 302, headers: { location: 'https://github.com/example/surfcore-test/releases/tag/v0.7.0' } });
+      if (u.includes('/releases/latest')) return new Response(null, { status: 302, headers: { location: 'https://github.com/example/dsh-z-connector-test/releases/tag/v0.7.0' } });
       return undefined;
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       ok(r.results[0].ok === true, 'codeload 失败后换归档成功', JSON.stringify(r.results[0]));
       ok(seen[0].includes('codeload.github.com'), '首先尝试 codeload 直连', seen[0] || '');
       ok(seen.some((u) => u.includes('github.com/example') && u.includes('/archive/')), '失败后回退 github 归档', seen.join(' | '));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.56) 目标只有提交号（没有版本）→ 阻止自动更新，不装"版本不变的快照"
@@ -250,16 +250,16 @@ try {
       if (u.includes('/tags?')) return new Response('[]', { status: 200 });
       return undefined;
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       const blocked = row.ok === false && row.code === 'version-unknown';
       const noPending = row.ok === false && (r.results[0].status === 'blocked');
       ok(blocked || noPending, '没有版本号 → 阻止自动更新', JSON.stringify(row));
       ok(/未发版|没有对应的发布版本/.test(String(row.reason)), '原因说明"没有发布版本"', String(row.reason));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.55) 慢网断流：空闲超时归为 download.timeout，并且继续试下一个候选（镜像回退）
@@ -268,7 +268,7 @@ try {
     const svc = mkService(dir, { archiveUrl: '' });
     const seen = [];
     const restore = stubFetch(async (u) => {
-      if (u.includes('/releases/latest')) return new Response(null, { status: 302, headers: { location: 'https://github.com/example/surfcore-test/releases/tag/v0.7.0' } });
+      if (u.includes('/releases/latest')) return new Response(null, { status: 302, headers: { location: 'https://github.com/example/dsh-z-connector-test/releases/tag/v0.7.0' } });
       if (!u.includes('/zip/') && !u.includes('/archive/') && !u.startsWith('https://gh-')) return undefined;
       seen.push(u);
       // 先给一小段数据，然后长时间不再给 → 触发空闲超时
@@ -280,16 +280,16 @@ try {
       });
       return new Response(stream, { status: 200 });
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
-    process.env.SURFCORE_UPDATE_IDLE_TIMEOUT_MS = '40';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_IDLE_TIMEOUT_MS = '40';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false && row.code === 'download.timeout', '慢网断流 → download.timeout', JSON.stringify(row));
       ok(/网络太慢|断流/.test(String(row.hint)), '超时 hint 指向网络', String(row.hint));
       ok(seen.length >= 2, 'body 失败后继续试了下一个候选（镜像回退）', seen.join(' | '));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; delete process.env.SURFCORE_UPDATE_IDLE_TIMEOUT_MS; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; delete process.env.DSH_Z_CONNECTOR_UPDATE_IDLE_TIMEOUT_MS; }
   }
 
   // 3.555) 下载进度：status().download 应能看到 bytes/total/percent/speed
@@ -297,7 +297,7 @@ try {
     const dir = makeTarget('progress', '0.6.22', { withMeta: true });
     const svc = mkService(dir, { archiveUrl: '' });
     const restore = stubFetch(async (u) => {
-      if (u.includes('/releases/latest')) return new Response(null, { status: 302, headers: { location: 'https://github.com/example/surfcore-test/releases/tag/v0.7.0' } });
+      if (u.includes('/releases/latest')) return new Response(null, { status: 302, headers: { location: 'https://github.com/example/dsh-z-connector-test/releases/tag/v0.7.0' } });
       if (!u.includes('/zip/') && !u.includes('/archive/')) return undefined;
       const stream = new ReadableStream({
         start(c) {
@@ -308,10 +308,10 @@ try {
       });
       return new Response(stream, { status: 200, headers: { 'content-length': '1000' } });
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const p = svc.apply(['surfcore']);
+      const p = svc.apply(['dsh-z-connector']);
       let mid = null;
       for (let i = 0; i < 150 && !mid?.active; i += 1) {
         await new Promise((r) => setTimeout(r, 20));
@@ -322,7 +322,7 @@ try {
       ok(mid.percent === 40 || mid.percent === 30 || (mid.percent > 0 && mid.percent < 100), '百分比按 Content-Length 计算', String(mid.percent));
       const r = await p;
       ok(r.results[0].ok === false, '坏包最终仍会失败（进度不影响失败可见）');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.56) 助手过期：.failed(code=stage.expired) 要被 status 读出来并给“重新下载”建议
@@ -331,11 +331,11 @@ try {
     const stateDir = path.join(dir, '.state');
     fs.mkdirSync(stateDir, { recursive: true });
     fs.writeFileSync(path.join(stateDir, 'updates-pending.json.failed'), JSON.stringify({
-      component: 'surfcore', code: 'stage.expired', error: '等 DSH 退出超时（60 分钟）：本次暂存已过期，需要重新下载', at: new Date().toISOString(),
+      component: 'dsh-z-connector', code: 'stage.expired', error: '等 DSH 退出超时（60 分钟）：本次暂存已过期，需要重新下载', at: new Date().toISOString(),
     }));
     const svc = createUpdatesService({
       stateDir,
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/t' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/t' }],
       pluginLog: () => {},
     });
     const la = svc.status().lastApply;
@@ -350,18 +350,18 @@ try {
     const seen = [];
     const restore = stubFetch(async (u) => {
       if (u.includes('/releases/latest')) {
-        return new Response(null, { status: 302, headers: { location: 'https://github.com/example/surfcore-test/releases/tag/v0.7.0' } });
+        return new Response(null, { status: 302, headers: { location: 'https://github.com/example/dsh-z-connector-test/releases/tag/v0.7.0' } });
       }
       if (u.includes('/zip/') || u.includes('/archive/')) { seen.push(u); return new Response(ZIP, { status: 200 }); }
       return undefined;
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      await svc.apply(['surfcore']);
+      await svc.apply(['dsh-z-connector']);
       ok(seen.some((u) => /(codeload\.github\.com\/.*\/zip\/refs\/tags\/v0\.7\.0|\/archive\/refs\/tags\/v0\.7\.0\.zip$)/.test(u)), '有版本号时下载 tag 归档', seen.join(' | '));
       ok(!seen.some((u) => u.includes('/refs/heads/main.zip')), '不再下载分支归档');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 3.7) 失败后必须清掉 staging（报告：每次留 11.8MB，点 10 次 100MB+）
@@ -369,10 +369,10 @@ try {
     const dir = makeTarget('cleanup', '0.6.22', { withMeta: true });
     const svc = mkService(dir);
     const restore = stubFetch(async (u) => (u.includes('/archive/') ? new Response('nope', { status: 500 }) : undefined));
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      await svc.apply(['surfcore']);
+      await svc.apply(['dsh-z-connector']);
       const stagingDir = path.join(dir, '.state', 'staging');
       const left = fs.existsSync(stagingDir) ? fs.readdirSync(stagingDir) : [];
       ok(left.length === 0, '失败后 staging 已清理', JSON.stringify(left));
@@ -382,8 +382,8 @@ try {
       // 下载失败后 30 分钟内不再自动弹同一条（用户关一次不该下次检查又弹）
       ok((st.pending ?? []).length === 0, '失败后不再进待办（30 分钟退避）', JSON.stringify(st.pending));
       const persisted = JSON.parse(fs.readFileSync(path.join(dir, '.state', 'updates.json'), 'utf8'));
-      ok(Boolean(persisted.applyBackoff?.surfcore), '退避状态已持久化', JSON.stringify(persisted.applyBackoff));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+      ok(Boolean(persisted.applyBackoff?.['dsh-z-connector']), '退避状态已持久化', JSON.stringify(persisted.applyBackoff));
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 4.5b) 首次 zip 更新：用户显式确认后才允许，且必须先备份
@@ -391,16 +391,16 @@ try {
     const dir = makeTarget('first-install');
     const svc = mkService(dir);
     const restore = stubFetch();
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore'], { firstInstall: true });
+      const r = await svc.apply(['dsh-z-connector'], { firstInstall: true });
       const row = r.results[0];
       ok(row.ok === true, '首次 zip 更新：显式确认后允许', JSON.stringify(row));
       ok(row.status === 'pending_restart', '首次 zip 更新：进入待重启', String(row.status));
       const backups = path.join(dir, '.state', 'backups');
       ok(fs.existsSync(backups) && fs.readdirSync(backups).length > 0, '首次 zip 更新：先备份');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 4.5) 没有任何安装证据 → 阻止自动覆盖（不冒险）
@@ -408,15 +408,15 @@ try {
     const dir = makeTarget('no-evidence');
     const svc = mkService(dir);
     const restore = stubFetch();
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false && row.status === 'blocked', '无证据：blocked', JSON.stringify(row));
       ok(row.code === 'evidence-insufficient', '无证据：code=evidence-insufficient', String(row.code));
       ok(typeof row.hint === 'string' && row.hint.includes('手动'), '无证据：给手动下载建议', String(row.hint));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 4.6) 有上次清单、但文件被本地改过 → 阻止（不覆盖用户改动）
@@ -428,32 +428,32 @@ try {
     }));
     const svc = mkService(dir);
     const restore = stubFetch();
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === false && row.status === 'blocked', '改过的文件：blocked', JSON.stringify(row));
       ok(row.code === 'local-modifications', '改过的文件：code=local-modifications', String(row.code));
       ok(/package\.json/.test(String(row.reason)), '改过的文件：原因里列出文件', String(row.reason));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 4.7) 回滚：从备份恢复文件并校验版本
   {
     const dir = makeTarget('rollback', '0.7.0', { withMeta: true });
-    const oldPkg = JSON.stringify({ name: 'surfcore', version: '0.6.22' });
-    const txn = 'surfcore-test';
+    const oldPkg = JSON.stringify({ name: 'dsh-z-connector', version: '0.6.22' });
+    const txn = 'dsh-z-connector-test';
     const bdir = path.join(dir, '.state', 'backups', txn, 'files');
     fs.mkdirSync(bdir, { recursive: true });
     fs.writeFileSync(path.join(bdir, 'package.json'), oldPkg);
     fs.writeFileSync(path.join(dir, '.state', 'backups', txn, 'manifest.json'), JSON.stringify({
-      component: 'surfcore', from: '0.6.22', to: '0.7.0', txn,
+      component: 'dsh-z-connector', from: '0.6.22', to: '0.7.0', txn,
       files: { 'package.json': crypto.createHash('sha256').update(oldPkg).digest('hex') },
       at: new Date().toISOString(),
     }));
     const svc = mkService(dir);
-    const r = await svc.rollback('surfcore');
+    const r = await svc.rollback('dsh-z-connector');
     ok(r.ok === true && r.status === 'rolled_back', '回滚：成功', JSON.stringify(r));
     const now = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version;
     ok(now === '0.6.22', '回滚：版本已恢复', now);
@@ -467,17 +467,17 @@ try {
       const target = makeTarget(name, '0.7.0', { withMeta: true });
       const staging = path.join(base, `${name}-staging`);
       fs.mkdirSync(path.join(staging, 'release'), { recursive: true });
-      fs.writeFileSync(path.join(staging, 'package.json'), JSON.stringify({ name: 'surfcore', version: stagedVersion }));
+      fs.writeFileSync(path.join(staging, 'package.json'), JSON.stringify({ name: 'dsh-z-connector', version: stagedVersion }));
       fs.writeFileSync(path.join(staging, 'release', 'install-manifest.json'), JSON.stringify({ version: stagedVersion, files: {} }));
       const stateDir = path.join(base, `${name}-state`);
       fs.mkdirSync(stateDir, { recursive: true });
       const pendingFile = path.join(stateDir, 'updates-pending.json');
       fs.writeFileSync(pendingFile, JSON.stringify({
-        kind: 'zip', component: 'surfcore', target, staging, to: toVersion,
+        kind: 'zip', component: 'dsh-z-connector', target, staging, to: toVersion,
         waitPid: 999999, txn: name, from: '0.7.0', logFile: path.join(stateDir, 'apply.log'),
         meta: { version: toVersion, sha: REMOTE_SHA },
       }));
-      if (opts.staleFailed) fs.writeFileSync(`${pendingFile}.failed`, JSON.stringify({ component: 'surfcore', error: '旧失败', code: 'apply.failed', at: '2020-01-01T00:00:00.000Z' }));
+      if (opts.staleFailed) fs.writeFileSync(`${pendingFile}.failed`, JSON.stringify({ component: 'dsh-z-connector', error: '旧失败', code: 'apply.failed', at: '2020-01-01T00:00:00.000Z' }));
       let code = 0;
       try {
         execFileSync(process.execPath, [helper, '--pending', pendingFile], { stdio: 'ignore' });
@@ -510,7 +510,7 @@ try {
     const stateDir = path.join(base, 'unknown-kind-state');
     fs.mkdirSync(stateDir, { recursive: true });
     const pendingFile = path.join(stateDir, 'updates-pending.json');
-    fs.writeFileSync(pendingFile, JSON.stringify({ kind: 'weird', component: 'surfcore', target, to: '0.7.0', waitPid: 999999 }));
+    fs.writeFileSync(pendingFile, JSON.stringify({ kind: 'weird', component: 'dsh-z-connector', target, to: '0.7.0', waitPid: 999999 }));
     let code = 0;
     try { execFileSync(process.execPath, [helper, '--pending', pendingFile], { stdio: 'ignore' }); } catch (e) { code = e.status ?? 1; }
     ok(code !== 0, '助手：未知 kind 非 0 退出', String(code));
@@ -523,19 +523,19 @@ try {
   {
     const dir = makeTarget('staging-pending', '0.8.6', { withMeta: true });
     const stateDir = path.join(dir, '.state');
-    const keep = path.join(stateDir, 'staging', 'surfcore-keep');
-    const drop = path.join(stateDir, 'staging', 'surfcore-drop');
-    fs.mkdirSync(path.join(keep, 'surfcore-0.8.6-dev.4'), { recursive: true });
+    const keep = path.join(stateDir, 'staging', 'dsh-z-connector-keep');
+    const drop = path.join(stateDir, 'staging', 'dsh-z-connector-drop');
+    fs.mkdirSync(path.join(keep, 'dsh-z-connector-0.8.6-dev.4'), { recursive: true });
     fs.mkdirSync(drop, { recursive: true });
     fs.writeFileSync(path.join(keep, 'pkg.zip'), 'x');
     fs.writeFileSync(path.join(drop, 'pkg.zip'), 'x');
     const past = Date.now() - 4 * 24 * 3600_000;
     fs.utimesSync(keep, new Date(past), new Date(past));
     fs.utimesSync(drop, new Date(past), new Date(past));
-    fs.writeFileSync(path.join(stateDir, 'updates-pending.json'), JSON.stringify({ kind: 'zip', staging: path.join(keep, 'surfcore-0.8.6-dev.4'), target: dir }));
+    fs.writeFileSync(path.join(stateDir, 'updates-pending.json'), JSON.stringify({ kind: 'zip', staging: path.join(keep, 'dsh-z-connector-0.8.6-dev.4'), target: dir }));
     const svc = createUpdatesService({
       stateDir,
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
     });
     await svc.check({ fetch: false });
@@ -551,13 +551,13 @@ try {
     fs.writeFileSync(path.join(stateDir, 'updates.json'), JSON.stringify({
       lastCheckAt: Date.now(),
       results: [{
-        id: 'surfcore', name: 'SurfCore 本体', dir, available: true,
+        id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, available: true,
         installedVersion: '0.7.3', latestVersion: 'db18896', updateAvailable: true,
       }],
     }));
     const svc = createUpdatesService({
       stateDir,
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/t' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/t' }],
       pluginLog: () => {},
     });
     const st = svc.status();
@@ -572,13 +572,13 @@ try {
     const svc = mkService(dir);
 
     fs.mkdirSync(path.join(stateDir, 'updates-applied'), { recursive: true });
-    fs.writeFileSync(path.join(stateDir, 'updates-applied', '1.json'), JSON.stringify({ component: 'surfcore', to: '0.7.0', at: '2026-10-29T00:00:00.000Z' }));
+    fs.writeFileSync(path.join(stateDir, 'updates-applied', '1.json'), JSON.stringify({ component: 'dsh-z-connector', to: '0.7.0', at: '2026-10-29T00:00:00.000Z' }));
     ok(svc.status().lastApply?.status === 'applied_unverified', '旧记录 → applied_unverified（不能直接叫成功）', JSON.stringify(svc.status().lastApply));
 
-    fs.writeFileSync(path.join(stateDir, 'updates-pending.json'), JSON.stringify({ component: 'surfcore' }));
+    fs.writeFileSync(path.join(stateDir, 'updates-pending.json'), JSON.stringify({ component: 'dsh-z-connector' }));
     ok(svc.status().lastApply?.status === 'pending_restart', '有 pending → pending_restart');
 
-    fs.writeFileSync(path.join(stateDir, 'updates-pending.json.failed'), JSON.stringify({ component: 'surfcore', error: 'robocopy 失败（exit 8）', at: '2026-10-29T00:00:00.000Z' }));
+    fs.writeFileSync(path.join(stateDir, 'updates-pending.json.failed'), JSON.stringify({ component: 'dsh-z-connector', error: 'robocopy 失败（exit 8）', at: '2026-10-29T00:00:00.000Z' }));
     const la = svc.status().lastApply;
     ok(la?.status === 'failed', '有 .failed → failed', JSON.stringify(la));
     ok(/robocopy/.test(String(la.reason)), '.failed 原因可见', String(la.reason));
@@ -587,7 +587,7 @@ try {
 
   // 7) 预发布比较：0.8.6 > 0.8.6-dev.2 > 0.8.6-dev.1；0.8.7-dev.1 > 0.8.6
   {
-    const { compareVersions } = await import('../plugins/surfcore/lib/updates.js');
+    const { compareVersions } = await import('../plugins/dsh-z-connector/lib/updates.js');
     ok(compareVersions('0.8.6', '0.8.6-dev.1') === 1, '稳定版高于同号 dev');
     ok(compareVersions('0.8.6-dev.2', '0.8.6-dev.1') === 1, 'dev.2 高于 dev.1');
     ok(compareVersions('0.8.7-dev.1', '0.8.6') === 1, '下一版的 dev 高于当前稳定版');
@@ -599,7 +599,7 @@ try {
     const dir = makeTarget('dev-channel', '0.8.6', { withMeta: true });
     const svc = createUpdatesService({
       stateDir: path.join(dir, '.state'),
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
       channel: () => 'dev',
     });
@@ -629,7 +629,7 @@ try {
     const dir = makeTarget('dev-newer', '0.8.6-dev.1', { withMeta: true });
     const svc = createUpdatesService({
       stateDir: path.join(dir, '.state'),
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
       channel: () => 'dev',
     });
@@ -651,7 +651,7 @@ try {
     const dir = makeTarget('channel-reset', '0.8.6', { withMeta: true });
     const svc = createUpdatesService({
       stateDir: path.join(dir, '.state'),
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
       channel: () => 'dev',
     });
@@ -675,7 +675,7 @@ try {
     const dir = makeTarget('stable-no-dev', '0.8.6', { withMeta: true });
     const svc = createUpdatesService({
       stateDir: path.join(dir, '.state'),
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
       channel: () => 'stable',
     });
@@ -697,7 +697,7 @@ try {
     const devZip = makeZip({ version: '0.8.6-dev.3' });
     const svc = createUpdatesService({
       stateDir: path.join(dir, '.state'),
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
       channel: () => 'dev',
     });
@@ -712,22 +712,22 @@ try {
       }
       return undefined;
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const r = await svc.apply(['surfcore']);
+      const r = await svc.apply(['dsh-z-connector']);
       const row = r.results[0];
       ok(row.ok === true && row.staged === true, 'dev 通道走 zip 并成功排队', JSON.stringify(row));
       ok(row.code !== 'apply.git-failed', '不再走 git merge', String(row.code));
       const last = svc.status().lastApply;
       ok(!last || last.code !== 'apply.failed', '不再回落 apply.failed', JSON.stringify(last));
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 13) 未知 channel 必须有结构化分支（apply 会先重新检查，直接构造 results 会被覆盖，
   //     这里用静态契约 + 运行时代码检查，防止以后又落到 git merge）
   {
-    const source = fs.readFileSync(path.resolve('plugins/surfcore/lib/updates.js'), 'utf8');
+    const source = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/updates.js'), 'utf8');
     ok(source.includes("code: 'apply.unknown-channel'"), '未知 channel 有 apply.unknown-channel');
     ok(source.includes("if (report.channel === 'version' || report.channel === 'dev')"), 'dev 和 version 共用 zip 流水线');
     ok(source.includes('if (!report.channel) {'), '只有旧数据（没有 channel）才走 git 兜底');
@@ -737,14 +737,14 @@ try {
   {
     const dir = makeTarget('staging-clean', '0.8.6', { withMeta: true });
     const stateDir = path.join(dir, '.state');
-    const old = path.join(stateDir, 'staging', 'surfcore-old');
+    const old = path.join(stateDir, 'staging', 'dsh-z-connector-old');
     fs.mkdirSync(old, { recursive: true });
     fs.writeFileSync(path.join(old, 'pkg.zip'), 'x');
     const past = Date.now() - 4 * 24 * 3600_000;
     fs.utimesSync(old, new Date(past), new Date(past));
     const svc = createUpdatesService({
       stateDir,
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test' }],
       pluginLog: () => {},
     });
     await svc.check({ fetch: false });
@@ -764,7 +764,7 @@ try {
     const zip = makeZip({ version: '0.7.1' });
     const svc = createUpdatesService({
       stateDir,
-      components: () => [{ id: 'surfcore', name: 'SurfCore 本体', dir, kind: 'version', versionRepo: 'example/surfcore-test-localmod' }],
+      components: () => [{ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', dir, kind: 'version', versionRepo: 'example/dsh-z-connector-test-localmod' }],
       pluginLog: () => {},
     });
     const restore = stubFetch(async (u) => {
@@ -775,28 +775,28 @@ try {
       if (u.includes('/zip/refs/tags/') || u.includes('/archive/')) return new Response(zip, { status: 200 });
       return undefined;
     });
-    process.env.SURFCORE_UPDATE_NO_SPAWN = '1';
+    process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN = '1';
     try {
       await svc.check({ fetch: true });
-      const blocked = await svc.apply(['surfcore']);
+      const blocked = await svc.apply(['dsh-z-connector']);
       const row = blocked.results[0];
       ok(row.code === 'local-modifications', '本地改动默认拦截', String(row.code));
       ok(row.deterministic === true, 'local-modifications 标记 deterministic');
       ok(row.diagnostics?.total === 1, '诊断带改动总数', JSON.stringify(row.diagnostics));
       ok(svc.status().lastApply?.deterministic === true, 'lastApply 记录确定性失败');
-      const over = await svc.apply(['surfcore'], { overwriteModified: true });
+      const over = await svc.apply(['dsh-z-connector'], { overwriteModified: true });
       const okRow = over.results[0];
       ok(okRow.ok === true && okRow.staged === true, 'overwriteModified 后成功排队', JSON.stringify(okRow));
       const backups = fs.existsSync(path.join(stateDir, 'backups')) ? fs.readdirSync(path.join(stateDir, 'backups')) : [];
       const hasBackup = backups.some((txn) => fs.existsSync(path.join(stateDir, 'backups', txn, 'files', 'package.json')));
       ok(hasBackup, '覆盖前备份了被改文件');
-    } finally { restore(); delete process.env.SURFCORE_UPDATE_NO_SPAWN; }
+    } finally { restore(); delete process.env.DSH_Z_CONNECTOR_UPDATE_NO_SPAWN; }
   }
 
   // 15.5) UI/API：首次 zip 更新必须有显式确认入口
   {
-    const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
-    const index = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+    const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
+    const index = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
     ok(client.includes('firstInstall: true'), 'UI 会传 firstInstall');
     ok(client.includes('首次更新（先备份）'), 'UI 有首次更新按钮');
     ok(index.includes('firstInstall: body.firstInstall === true'), 'API 接收 firstInstall');

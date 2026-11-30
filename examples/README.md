@@ -14,7 +14,7 @@ bili/                       B站 行为账本（运行时自动生成，不要�
 
 | 平台 | 位置 |
 | --- | --- |
-| Windows | `%USERPROFILE%\.dsh\surfcore\characters\<id>\` |
+| Windows | `%USERPROFILE%\.dsh\dsh-z-connector\characters\<id>\` |
 | 可用环境变量覆盖 | `DSH_HOME` |
 
 > ⚠️ **记忆卡不要手写**：`records` 由插件维护（摄取 → 衰减 → 压缩），手改会被下一次整理覆盖。

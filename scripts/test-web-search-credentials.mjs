@@ -7,7 +7,7 @@ import {
   assertAccountEndpoint, mapApiSearchResponse, readDshCredential, resolveSearchApiKey,
 } from '../src/web-search.js';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-websearch-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-websearch-'));
 const oldHome = process.env.DSH_HOME;
 try {
   process.env.DSH_HOME = root;

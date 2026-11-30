@@ -80,7 +80,7 @@ console.log('## 1. stripCloudCredentials 只动那两个键');
 }
 
 console.log('## 2. ensurePackConfig：新装清凭据 / 重装保留用户配置');
-const base = await fsp.mkdtemp(path.join(os.tmpdir(), 'surfcore-voicecred-'));
+const base = await fsp.mkdtemp(path.join(os.tmpdir(), 'dsh-z-connector-voicecred-'));
 try {
   {
     const dir = path.join(base, 'only-example');

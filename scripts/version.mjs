@@ -8,7 +8,7 @@
  *   node scripts/version.mjs tag [--push]         # 打 v{version} 注释 tag
  *
  * 规则（详见 docs/guides/VERSIONS.md）：
- *   1. 版本号只写在根 package.json；plugins/surfcore/package.json 必须与之相同；
+ *   1. 版本号只写在根 package.json；plugins/dsh-z-connector/package.json 必须与之相同；
  *   2. 代码里不许硬编码版本（index.js 从 package.json 读）；
  *   3. 发布 = 打 tag；tag 必须等于 v{version}，且 tag 之后不能有未发布提交；
  *   4. 0.x 阶段：minor = 破坏性/大功能，patch = 修复/小功能。
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const ROOT_PKG = path.join(ROOT, 'package.json');
-const PLUGIN_PKG = path.join(ROOT, 'plugins', 'surfcore', 'package.json');
+const PLUGIN_PKG = path.join(ROOT, 'plugins', 'dsh-z-connector', 'package.json');
 const CHANGELOG = path.join(ROOT, 'CHANGELOG.md');
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-(rc|beta|alpha|dev)\.(\d+))?$/;
 
@@ -74,7 +74,7 @@ function show() {
   const plugin = readJson(PLUGIN_PKG);
   const tag = latestTag();
   const ahead = commitsSince(tag);
-  console.log(`SurfCore            v${root.version}`);
+  console.log(`DSH-Z-Connector            v${root.version}`);
   console.log(`  插件 package.json  v${plugin.version}${plugin.version === root.version ? '' : '  ← 不一致！'}`);
   console.log(`  最新 tag           ${tag || '(还没有 tag)'}${tag && tag !== `v${root.version}` ? `  ← 与 v${root.version} 不一致` : ''}`);
   console.log(`  tag 之后提交       ${ahead.length} 个${ahead.length ? '  ← 需要 bump 并打 tag' : ''}`);
@@ -116,7 +116,7 @@ function check() {
   }
 
   // 代码里不许硬编码版本
-  const indexFile = path.join(ROOT, 'plugins', 'surfcore', 'lib', 'index.js');
+  const indexFile = path.join(ROOT, 'plugins', 'dsh-z-connector', 'lib', 'index.js');
   const indexSrc = fs.readFileSync(indexFile, 'utf8');
   const hard = indexSrc.match(/const VERSION = '\d+\.\d+\.\d+[^']*'/);
   if (hard) errors.push(`index.js 里还硬编码了版本：${hard[0]}`);
@@ -214,7 +214,7 @@ function tag() {
   if (existing) {
     console.log(`tag ${name} 已存在`);
   } else {
-    git(['tag', '-a', name, '-m', `SurfCore ${name}`]);
+    git(['tag', '-a', name, '-m', `DSH-Z-Connector ${name}`]);
     console.log(`已创建 tag ${name}`);
   }
   if (argv.includes('--push')) {

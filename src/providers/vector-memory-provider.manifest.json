@@ -102,7 +102,7 @@
       "label": "服务发现文件路径（可选）",
       "type": "path",
       "pathKind": "file",
-      "description": "留空默认读取 ~/.dsh/surfcore/embedding-service.json",
+      "description": "留空默认读取 ~/.dsh/dsh-z-connector/embedding-service.json",
       "default": "",
       "required": false,
       "group": "Embedding 服务"

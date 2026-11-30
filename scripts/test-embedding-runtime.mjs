@@ -24,15 +24,15 @@ const fakeOllama = http.createServer((req, res) => {
 });
 await new Promise((resolve) => fakeOllama.listen(ollamaPort, '127.0.0.1', resolve));
 
-const child = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'plugins', 'surfcore', 'runtime', 'embedding-service.mjs')], {
+const child = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'plugins', 'dsh-z-connector', 'runtime', 'embedding-service.mjs')], {
   env: {
     ...process.env,
-    SURFCORE_EMBED_PORT: String(port),
-    SURFCORE_EMBED_TOKEN: 'test-token',
-    SURFCORE_EMBED_DISCOVERY: discovery,
-    SURFCORE_EMBED_PID_FILE: path.join(temp, 'service.pid'),
-    SURFCORE_EMBED_OLLAMA_URL: `http://127.0.0.1:${ollamaPort}`,
-    SURFCORE_EMBED_DEFAULT_MODEL: 'bge-small-zh-v1.5',
+    DSH_Z_CONNECTOR_EMBED_PORT: String(port),
+    DSH_Z_CONNECTOR_EMBED_TOKEN: 'test-token',
+    DSH_Z_CONNECTOR_EMBED_DISCOVERY: discovery,
+    DSH_Z_CONNECTOR_EMBED_PID_FILE: path.join(temp, 'service.pid'),
+    DSH_Z_CONNECTOR_EMBED_OLLAMA_URL: `http://127.0.0.1:${ollamaPort}`,
+    DSH_Z_CONNECTOR_EMBED_DEFAULT_MODEL: 'bge-small-zh-v1.5',
   },
   stdio: 'ignore',
   windowsHide: true,

@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-const src = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
-const cardSrc = fs.readFileSync(path.resolve('plugins/surfcore/lib/memory-card.js'), 'utf8');
+const src = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
+const cardSrc = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/memory-card.js'), 'utf8');
 const start = src.indexOf('      const act = async (action, extra = {}) => {');
 assert.ok(start > 0, '找不到 MemoryCardPanel act');
 const block = src.slice(start, start + 2100);

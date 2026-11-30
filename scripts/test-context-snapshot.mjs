@@ -46,5 +46,5 @@ const mcp = fs.readFileSync(path.resolve('src/mcp-snowluma-safe.js'), 'utf8');
 assert.ok(bridge.includes('/api/socialV2/snapshot'), 'bridge 必须有快照端点');
 assert.ok(mcp.includes("'qq_get_context_snapshot'"), 'MCP 必须注册快照工具');
 assert.ok(mcp.includes('TOOL_PROFILE') && mcp.includes('PROFILE_HIDDEN'), '必须支持工具面 profile');
-assert.ok(fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8').includes('工具面模式'), '设置页必须能切工具面');
+assert.ok(fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8').includes('工具面模式'), '设置页必须能切工具面');
 console.log('✅ 上下文快照通过');

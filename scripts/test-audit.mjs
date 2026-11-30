@@ -95,7 +95,7 @@ const tests = [
   'test-voice-prompt-fix.mjs',
   // 黑话学习：waiter 先注册、缺 turn/start 兼容、超时不再误判会话。
   'test-learner-turn-wait.mjs',
-  // 四类动态：空前缀不加；旧默认前缀不复活；DSH_HOME/SURFCORE_BILI_CONFIG 同源。
+  // 四类动态：空前缀不加；旧默认前缀不复活；DSH_HOME/DSH_Z_CONNECTOR_BILI_CONFIG 同源。
   'test-bili-prefix-config.mjs',
   // wait 积压：立即返回、有界批量、群聊不整段倒给模型。
   'test-v2-wait-batch.mjs',
@@ -198,7 +198,7 @@ const tests = [
   // B站分享卡片（PITFALLS #22）：B站小程序在 QQ 侧下架，默认必须是
   // com.tencent.structmsg 链接卡；旧 card:true 不能继续发下架的小程序卡。
   'test-bili-card-ark.mjs',
-  // preset 装配防漂移（2026-10-26 审计补登）：bundle patch（plugins/surfcore/presets/*.patch.yml）
+  // preset 装配防漂移（2026-10-26 审计补登）：bundle patch（plugins/dsh-z-connector/presets/*.patch.yml）
   // 必须与权威源 dsh/agent-presets/<preset>/ 逐字一致，且守卫行只用「profile 可解析」的裸说明符。
   // ⚠️ 这条以前**不在任何门禁里**（也没有 npm script），结果 qq-chat-v2.patch.yml 悄悄落后于源：
   // 工作树里的源已经有「对话收尾」段，装进 DSH 的那份没有。教训见 PITFALLS #71。

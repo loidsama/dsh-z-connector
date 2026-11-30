@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const LIB = path.join(ROOT, 'plugins', 'surfcore', 'lib');
+const LIB = path.join(ROOT, 'plugins', 'dsh-z-connector', 'lib');
 
 let failures = 0;
 const ok = (cond, label) => {

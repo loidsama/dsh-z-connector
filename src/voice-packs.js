@@ -1,4 +1,4 @@
-// 语音包管理器：把语音引擎做成"可选安装包"，surfcore 本体不背这几 GB。
+// 语音包管理器：把语音引擎做成"可选安装包"，dsh-z-connector 本体不背这几 GB。
 //
 // 设计要点：
 // - npm 包里只有 manifest（几百字节），模型和运行时都在包内，装的时候才下载/复制。
@@ -68,13 +68,13 @@ export const DEFAULT_MANIFESTS = [
     // 2026-10-27：只起 run.bat 时发语音全 503，用户以为"语音坏了"。
     engineScript: 'gsv.bat',
     enginePort: 9880,
-    repo: process.env.SURFCORE_VOICE_LOCAL_REPO || '',
+    repo: process.env.DSH_Z_CONNECTOR_VOICE_LOCAL_REPO || '',
     postInstall: ['scripts/fetch-models.mjs', 'scripts/bootstrap-env.mjs'],
     // 装完必须存在的目录（否则就是"只下了代码、模型没下完"）
     verifyDirs: ['models', 'vendor/GPT-SoVITS'],
     engineWarmupHint: '本地音色引擎加载约 40 秒，期间发语音会失败，稍等再试',
     // 开发期用本地目录；分发期换成 GitHub Releases 的 zip 链接
-    url: process.env.SURFCORE_VOICE_LOCAL_URL || devPackUrl('voice-local'),
+    url: process.env.DSH_Z_CONNECTOR_VOICE_LOCAL_URL || devPackUrl('voice-local'),
     requires: { gpu: true, network: false },
     voices: [{ id: 'loli12-gsv', label: '小语（本地 · 女童声）' }],
     about: {
@@ -94,10 +94,10 @@ export const DEFAULT_MANIFESTS = [
     // 否则 Python 崩在独立窗口里，桥接只能等 60 秒后报“端口没起来”。
     directStart: { python: '.venv/Scripts/python.exe', args: ['-m', 'voxd', '--config', 'config.toml'] },
     stopScript: 'stop.bat',
-    repo: process.env.SURFCORE_VOICE_CLOUD_REPO || '',
+    repo: process.env.DSH_Z_CONNECTOR_VOICE_CLOUD_REPO || '',
     postInstall: ['scripts/fetch-models.mjs', 'scripts/bootstrap-env.mjs'],
     verifyDirs: ['models'],
-    url: process.env.SURFCORE_VOICE_CLOUD_URL || devPackUrl('voice-cloud'),
+    url: process.env.DSH_Z_CONNECTOR_VOICE_CLOUD_URL || devPackUrl('voice-cloud'),
     requires: { gpu: false, network: true },
     voices: [{ id: 'age12-cloud', label: '小语（云端 · 女童声）' }],
     about: {
@@ -151,9 +151,9 @@ function packDirCandidates(cfg, id) {
   push(packsDir(cfg));
   push(path.join(REPO_ROOT, 'state', 'voice-packs'));
   push(path.join(process.cwd(), 'state', 'voice-packs'));
-  // 旧版默认目录用过 cwd，用户把包装到「文档\surfcore」这种地方很常见（2026-10-28 反馈）。
-  push(path.join(os.homedir(), 'Documents', 'surfcore', 'state', 'voice-packs'));
-  push(path.join(os.homedir(), 'surfcore', 'state', 'voice-packs'));
+  // 旧版默认目录用过 cwd，用户把包装到「文档\dsh-z-connector」这种地方很常见（2026-10-28 反馈）。
+  push(path.join(os.homedir(), 'Documents', 'dsh-z-connector', 'state', 'voice-packs'));
+  push(path.join(os.homedir(), 'dsh-z-connector', 'state', 'voice-packs'));
   return list;
 }
 
@@ -252,7 +252,7 @@ async function fetchToLocal(cfg, id, src, destDir, onProgress = () => {}, { mirr
     let lastError = null;
     for (const url of urls) {
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        const tmp = path.join(os.tmpdir(), `surfcore-${id}-${Date.now()}-${attempt}.zip`);
+        const tmp = path.join(os.tmpdir(), `dsh-z-connector-${id}-${Date.now()}-${attempt}.zip`);
         try {
           const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
           if (!res.ok) {
@@ -814,8 +814,8 @@ async function install(id, { force = false, mirror = '', jobs = 0 } = {}) {
           rec.progress = 90;
           const okPost = await new Promise((resolve) => {
             const env = { ...process.env };
-            if (mirror) env.SURFCORE_GH_MIRROR = String(mirror);
-            if (jobs) env.SURFCORE_DOWNLOAD_JOBS = String(jobs);
+            if (mirror) env.DSH_Z_CONNECTOR_GH_MIRROR = String(mirror);
+            if (jobs) env.DSH_Z_CONNECTOR_DOWNLOAD_JOBS = String(jobs);
             const child = spawn(process.execPath, [path.join(dir, script)], {
               cwd: dir, windowsHide: true, env,
             });
@@ -873,7 +873,7 @@ async function install(id, { force = false, mirror = '', jobs = 0 } = {}) {
           let sha = '';
           if (m.repo) {
             const r = await fetch(`https://api.github.com/repos/${m.repo}/commits/main`, {
-              headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'surfcore-voice' },
+              headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'dsh-z-connector-voice' },
               signal: AbortSignal.timeout(8000),
             });
             if (r.ok) sha = String((await r.json())?.sha ?? '');

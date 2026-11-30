@@ -1,7 +1,7 @@
 // B站收件箱坐标：@ 一级评论要补 root=source；回复楼层不要拿 target 当 parent。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { replyCoordinates, resolveLatestReply } from '../plugins/surfcore/tools/lib/msgfeed.mjs';
+import { replyCoordinates, resolveLatestReply } from '../plugins/dsh-z-connector/tools/lib/msgfeed.mjs';
 
 const cases = [
   {
@@ -58,8 +58,8 @@ for (const item of cases) {
 }
 
 // 回归接线：@ 的 digest 也要打坐标；msgfeed 保留 source/target。
-const digest = fs.readFileSync('plugins/surfcore/tools/commands/comment-digest.mjs', 'utf8');
-const feed = fs.readFileSync('plugins/surfcore/tools/lib/msgfeed.mjs', 'utf8');
+const digest = fs.readFileSync('plugins/dsh-z-connector/tools/commands/comment-digest.mjs', 'utf8');
+const feed = fs.readFileSync('plugins/dsh-z-connector/tools/lib/msgfeed.mjs', 'utf8');
 assert.match(digest, /else if \(x\.root \|\| x\.parent\).*坐标/s, '@ 消息没有坐标行');
 assert.match(feed, /targetId: coords\.targetId/, 'msgfeed 没保留 target_id');
 assert.match(feed, /String\(r\.rpid\) === wanted/, 'resolveLatestReply 仍拿 parent 比');

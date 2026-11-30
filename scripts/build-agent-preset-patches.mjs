@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // build-agent-preset-patches.mjs — 把 dsh/agent-presets/<preset>/ 的 preset 源文件
-// 渲染成 DSH 0.1.7 的 bundle patch 文件（plugins/surfcore/presets/<preset>.patch.yml）。
+// 渲染成 DSH 0.1.7 的 bundle patch 文件（plugins/dsh-z-connector/presets/<preset>.patch.yml）。
 //
 // 背景（为什么需要「生成」这一步）：
 //   0.1.5：preset = ~/.dsh/.agent-presets/<preset>/{preset.yml,agent.cordis.yml} 目录，DSH 扫目录。
@@ -8,7 +8,7 @@
 //          （@deepseek-ai/dsh-agent-preset），它的 config.plugins 必须是**内联的行列表**，
 //          只能由 bundle 的 patch 文件插入。于是同一份行列表必然存在两种表示：
 //            源（人写/控制台改）：dsh/agent-presets/<preset>/{preset.yml,agent.cordis.yml}
-//            装（DSH 读）：      plugins/surfcore/presets/<preset>.patch.yml
+//            装（DSH 读）：      plugins/dsh-z-connector/presets/<preset>.patch.yml
 //          本脚本是两者之间**唯一**的转换器：源是唯一权威，产物是纯生成物（文件头写明「请勿手工编辑」）。
 //          setup-dsh.mjs 在安装时会重新生成；test-agent-preset-patches.mjs 用 --check 钉住不漂移。
 //
@@ -40,14 +40,14 @@ export function presetRowId(name) {
  * `<bundle 包名>/<子路径>`：profile package.json 以 link: 依赖声明该包，
  * node_modules junction 由 setup-dsh.mjs 或 dev_heal_links 维护。
  */
-export const GUARD_SPECIFIER = 'surfcore/qq-tool-restrict.mjs';
+export const GUARD_SPECIFIER = 'dsh-z-connector/qq-tool-restrict.mjs';
 
 /** 源里允许出现的相对行名 → 新机制下的等价引用。其它相对名一律报错（避免静默装不上）。 */
 const RELATIVE_ROW_REWRITES = new Map([
   ['./qq-tool-restrict.mjs', GUARD_SPECIFIER],
 ]);
 
-export const BUNDLE_DIR = path.join(REPO_ROOT, 'plugins', 'surfcore');
+export const BUNDLE_DIR = path.join(REPO_ROOT, 'plugins', 'dsh-z-connector');
 export function patchFileFor(name) {
   return path.join(BUNDLE_DIR, 'presets', `${name}.patch.yml`);
 }

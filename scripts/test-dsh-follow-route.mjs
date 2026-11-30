@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
-const client = read('plugins/surfcore/lib/client.js');
-const host = read('plugins/surfcore/lib/index.js');
+const client = read('plugins/dsh-z-connector/lib/client.js');
+const host = read('plugins/dsh-z-connector/lib/index.js');
 
 assert.match(client, /api\("\/dsh\/follow-default"/, '前端必须调用 /dsh/follow-default');
 

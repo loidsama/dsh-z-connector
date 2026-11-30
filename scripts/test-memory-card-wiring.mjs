@@ -9,13 +9,13 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const bridge = read('src/bridge.js');
-const scheduler = read('plugins/surfcore/lib/scheduler.js');
-const index = read('plugins/surfcore/lib/index.js');
-const client = read('plugins/surfcore/lib/client.js');
-const paths = read('plugins/surfcore/lib/paths.js');
-const store = read('plugins/surfcore/lib/store.js');
+const scheduler = read('plugins/dsh-z-connector/lib/scheduler.js');
+const index = read('plugins/dsh-z-connector/lib/index.js');
+const client = read('plugins/dsh-z-connector/lib/client.js');
+const paths = read('plugins/dsh-z-connector/lib/paths.js');
+const store = read('plugins/dsh-z-connector/lib/store.js');
 const memoryCore = read('src/memory-card.js');
-const memoryPlugin = read('plugins/surfcore/lib/memory-card.js');
+const memoryPlugin = read('plugins/dsh-z-connector/lib/memory-card.js');
 
 // 1) 桥接：消息进来写 inbox；QQ 提示词两条路径都注入记忆卡；有容量告警私聊端点。
 assert.match(bridge, /appendMemoryInboxEvent\(MEMORY_CARD_PATHS/, '桥接没有把消息写入记忆卡 inbox');
@@ -87,7 +87,7 @@ assert.match(client, /最初/, '控制台没有「最初」说明/标记');
 const { bridgeHarness } = await import('./audit-bridge-harness.mjs');
 const harness = await bridgeHarness({ config: { ownerQQ: 123, allow: { private: ['123'], groups: ['456'] } } });
 try {
-  const memoryDir = path.join(harness.temp, 'dsh', 'surfcore', 'memory');
+  const memoryDir = path.join(harness.temp, 'dsh', 'dsh-z-connector', 'memory');
   fs.mkdirSync(memoryDir, { recursive: true });
   fs.writeFileSync(path.join(memoryDir, 'memory-card-prompt-qq.md'), '【测试记忆卡】主人第一次对角色说话，要永远记得。');
   assert.match(harness.memoryCardPromptBlock(), /测试记忆卡/, '桥接没有读到记忆卡注入块');

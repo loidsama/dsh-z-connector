@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { interactEnabled, maxCommentAgeDays, checkCommentAge } from '../plugins/surfcore/tools/lib/interact.mjs';
+import { interactEnabled, maxCommentAgeDays, checkCommentAge } from '../plugins/dsh-z-connector/tools/lib/interact.mjs';
 
 const off = { interact: { enabled: false, maxCommentAgeDays: 14 } };
 assert.equal(interactEnabled(off), false);
@@ -20,11 +20,11 @@ assert.equal(fresh.ok, true);
 const unknown = checkCommentAge(0, off);
 assert.equal(unknown.ok, true, '时间未知不能误杀');
 
-const comment = fs.readFileSync(path.resolve('plugins/surfcore/tools/commands/comment.mjs'), 'utf8');
-const daily = fs.readFileSync(path.resolve('plugins/surfcore/tools/commands/daily.mjs'), 'utf8');
-const share = fs.readFileSync(path.resolve('plugins/surfcore/tools/commands/share-dynamic.mjs'), 'utf8');
-const scheduler = fs.readFileSync(path.resolve('plugins/surfcore/lib/scheduler.js'), 'utf8');
-const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+const comment = fs.readFileSync(path.resolve('plugins/dsh-z-connector/tools/commands/comment.mjs'), 'utf8');
+const daily = fs.readFileSync(path.resolve('plugins/dsh-z-connector/tools/commands/daily.mjs'), 'utf8');
+const share = fs.readFileSync(path.resolve('plugins/dsh-z-connector/tools/commands/share-dynamic.mjs'), 'utf8');
+const scheduler = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/scheduler.js'), 'utf8');
+const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
 for (const src of [comment, daily, share]) {
   assert.ok(src.includes('assertInteractEnabled'), '写操作必须走沉默闸门');
 }

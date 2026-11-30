@@ -6,7 +6,7 @@
  *
  * 输入：
  *   <repo>/state/context-telemetry-bridge.jsonl   （带 wakeId 的 QQ 事件）
- *   ~/.dsh/surfcore/context-telemetry-plugin.jsonl（全量模型/工具事件）
+ *   ~/.dsh/dsh-z-connector/context-telemetry-plugin.jsonl（全量模型/工具事件）
  *
  * 用法：
  *   node scripts/context-call-chain-report.mjs
@@ -262,7 +262,7 @@ function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
 
 export function formatChains(report) {
   const lines = [];
-  lines.push('=== SurfCore 调用链报告（Phase 1A，只读） ===');
+  lines.push('=== DSH-Z-Connector 调用链报告（Phase 1A，只读） ===');
   lines.push(`wake=${report.wakes} delivered=${report.delivered} closed=${report.closed} observedOnly=${report.observedOnly} errors=${report.errors}`);
   lines.push(`model calls/wake: p50=${report.modelCalls.p50} p90=${report.modelCalls.p90} p99=${report.modelCalls.p99} max=${report.modelCalls.max}`);
   lines.push(`cost/wake=¥${report.avgCost} total=¥${report.totalCost} avgDuration=${Math.round(report.avgDurationMs / 1000)}s`);
@@ -300,7 +300,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = parseArgs(process.argv.slice(2));
   const bridgeFile = args.bridge || path.join(root, 'state', 'context-telemetry-bridge.jsonl');
   const dshHome = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
-  const pluginFile = args.plugin || path.join(dshHome, 'surfcore', 'context-telemetry-plugin.jsonl');
+  const pluginFile = args.plugin || path.join(dshHome, 'dsh-z-connector', 'context-telemetry-plugin.jsonl');
   let records = [...readJsonl(bridgeFile), ...readJsonl(pluginFile)];
   if (args.since || args.until) records = records.filter((r) => (!args.since || Number(r.ts) >= args.since) && (!args.until || Number(r.ts) <= args.until));
   const chains = buildCallChains(records);

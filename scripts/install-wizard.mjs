@@ -7,7 +7,7 @@
  *   2. 安装 NPM 依赖（可通过 --skip-npm 跳过）；
  *   3. 初始化 config.json（若已存在绝不覆盖）；
  *   4. 在非 Git 压缩包安装场景下同步 .installed-manifest.json / .installed-meta.json；
- *   5. 调用 scripts/setup-dsh.mjs 挂载 surfcore bundle、预设补丁与托管 MCP 服务。
+ *   5. 调用 scripts/setup-dsh.mjs 挂载 dsh-z-connector bundle、预设补丁与托管 MCP 服务。
  *
  * 用法：
  *   node scripts/install-wizard.mjs [--profile <name>] [--skip-npm] [--dry-run]
@@ -164,6 +164,6 @@ if (dryRun) {
 console.log('\n============================================================');
 console.log('  安装完成！后续步骤：');
 console.log('  1. 完全退出并重新启动 DeepSeek Harness（DSH）；');
-console.log('  2. 在 DSH 中打开「设置 → SurfCore」；');
+console.log('  2. 在 DSH 中打开「设置 → DSH-Z-Connector」；');
 console.log('  3. 在「记忆 → 记忆模块管理」中管理/切换 MPP v1.0 记忆模块，按需配置各通道。');
 console.log('============================================================\n');

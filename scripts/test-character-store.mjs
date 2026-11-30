@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-character-home-'));
+const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-character-home-'));
 process.env.DSH_HOME = tempHome;
 process.env.USERPROFILE = tempHome;
 
@@ -72,7 +72,7 @@ assert.match(fs.readFileSync(pathsB.memoryJson, 'utf8'), /乙的记忆/);
 assert.ok(fs.readdirSync(pathsB.snapshotsDir).some((name) => name.startsWith('pre-restore-')), '回档前必须自动备份');
 
 // 3.1 自动存档轮换：11 个年龄档 + before-switch，不无限增长。
-const characters = await import('../plugins/surfcore/lib/characters.js');
+const characters = await import('../plugins/dsh-z-connector/lib/characters.js');
 const c3 = store.createCharacter({ name: '轮换测试', personaText: '# 卡' });
 const now = Date.now();
 for (let i = 0; i < 15; i += 1) {
@@ -84,7 +84,7 @@ assert.ok(autos.length <= 11, `自动存档应轮换到 11 档，实得 ${autos.
 assert.ok(autos.some((item) => /auto-day-1$/.test(item.slot) || item.slot === `auto-${new Date(now).toISOString().slice(0, 10)}`), '最近一档应保留');
 
 // 4) 旧布局迁移：人格卡 + 记忆卡 + B站行为账本进第一个角色，旧目录保留。
-const legacyHome = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-character-legacy-'));
+const legacyHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-character-legacy-'));
 const legacyMemory = path.join(legacyHome, 'memory');
 const legacyBili = path.join(legacyHome, 'bili');
 fs.mkdirSync(legacyMemory, { recursive: true });
@@ -97,7 +97,7 @@ fs.writeFileSync(path.join(legacyBili, 'quota.json'), '{"date":"2026-10-22","log
 fs.writeFileSync(path.join(legacyBili, 'credentials.json'), '{"sessdata":"must-not-migrate"}');
 
 // 换一个独立 DSH_HOME，避免和上面的角色冲突。
-const migrationHome = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-character-migrate-'));
+const migrationHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-character-migrate-'));
 process.env.DSH_HOME = migrationHome;
 const store2 = await import(`../src/character-persona.js?migrate=${Date.now()}`);
 const migrated = store2.migrateLegacy({

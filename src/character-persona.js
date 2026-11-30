@@ -1,7 +1,7 @@
 /**
  * 角色人格（Character Persona）存储层。
  *
- * 一个角色 = `~/.dsh/surfcore/characters/<id>/` 目录包：
+ * 一个角色 = `~/.dsh/dsh-z-connector/characters/<id>/` 目录包：
  *   character.json          清单（名字、创建/更新时间、路径约定）
  *   persona.md              人格卡
  *   memory/                 衰减记忆卡 + 全量记忆卡 + QQ inbox + 两份注入块
@@ -24,12 +24,12 @@ import path from 'node:path';
 export const CHARACTER_VERSION = 1;
 export const HOME = process.env.USERPROFILE || os.homedir();
 export const DSH_HOME = process.env.DSH_HOME || path.join(HOME, '.dsh');
-export const SURFCORE_DIR = path.join(DSH_HOME, 'surfcore');
-export const CHARACTERS_DIR = path.join(SURFCORE_DIR, 'characters');
+export const DSH_Z_CONNECTOR_DIR = path.join(DSH_HOME, 'dsh-z-connector');
+export const CHARACTERS_DIR = path.join(DSH_Z_CONNECTOR_DIR, 'characters');
 export const CURRENT_FILE = path.join(CHARACTERS_DIR, 'current.json');
 export const INDEX_FILE = path.join(CHARACTERS_DIR, 'index.json');
-export const LEGACY_MEMORY_DIR = path.join(SURFCORE_DIR, 'memory');
-export const LEGACY_BILI_DIR = path.join(SURFCORE_DIR, 'bili');
+export const LEGACY_MEMORY_DIR = path.join(DSH_Z_CONNECTOR_DIR, 'memory');
+export const LEGACY_BILI_DIR = path.join(DSH_Z_CONNECTOR_DIR, 'bili');
 
 const BILI_BEHAVIOR_FILES = new Set([
   'scores.json', 'favorites.json', 'quota.json', 'daily-dynamic.json', 'dyn-kinds.json',
@@ -599,7 +599,7 @@ export function archiveCharacter(id, { now = Date.now() } = {}) {
   const cur = readCurrentCharacter();
   if (cur && cur.id === id) throw new Error('不能删除当前角色；先加载别的角色');
   const paths = characterPaths(id);
-  const dest = path.join(SURFCORE_DIR, 'backups', `deleted-character-${new Date(now).toISOString().replace(/[:.]/g, '-')}-${id}`);
+  const dest = path.join(DSH_Z_CONNECTOR_DIR, 'backups', `deleted-character-${new Date(now).toISOString().replace(/[:.]/g, '-')}-${id}`);
   let archived = '';
   try {
     if (fs.existsSync(paths.dir)) {
@@ -679,7 +679,7 @@ export function migrateLegacy({ personaFile, memoryDir = LEGACY_MEMORY_DIR, bili
   const cleanName = String(name || heading || '默认角色').replace(/[#*`]/g, '').trim().slice(0, 40) || '默认角色';
   const created = createCharacter({ name: cleanName, personaText, source: 'migration', now });
   const paths = created.paths;
-  const backupDir = path.join(SURFCORE_DIR, 'backups', `character-migration-${new Date(now).toISOString().replace(/[:.]/g, '-')}`);
+  const backupDir = path.join(DSH_Z_CONNECTOR_DIR, 'backups', `character-migration-${new Date(now).toISOString().replace(/[:.]/g, '-')}`);
   ensureDir(backupDir);
   const backup = { at: new Date(now).toISOString(), from: { personaFile, memoryDir, biliDir }, to: paths.dir, files: [] };
   const copySmall = (src, dest) => {

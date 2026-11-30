@@ -451,8 +451,8 @@ Memory Provider Protocol（简称 **MPP**）定义了 `dsh_z_connector` 记忆�
 ## 10. 安全与权限设计
 
 1. **本地优先与远程显式授权**：默认只允许 `permissions.storage = "local"`；声明 `remote` 或 `network: true` 的第三方模块，必须在配置中显式开启授权开关（`allowRemoteStorage: true`）方可初始化。
-2. **默认禁用第三方代码**：本地安装或放入 `~/.dsh/surfcore/memory-providers/` 的第三方模块一律默认 `enabled: false`；未启用前只解析静态 JSON `manifest.json`，绝不 `import()` 或启动子进程。
-3. **目录与路径边界**：每个第三方模块仅分配独立数据沙箱目录 `~/.dsh/surfcore/memory-providers-data/<providerId>/`（按 `agentId` 子目录隔离）；安装与卸载严格执行安装标记文件（`.dsh-memory-provider.json`）核验，卸载一律采用移入 `backups/uninstalled-provider-*` 归档，不硬删用户记忆数据。
+2. **默认禁用第三方代码**：本地安装或放入 `~/.dsh/dsh-z-connector/memory-providers/` 的第三方模块一律默认 `enabled: false`；未启用前只解析静态 JSON `manifest.json`，绝不 `import()` 或启动子进程。
+3. **目录与路径边界**：每个第三方模块仅分配独立数据沙箱目录 `~/.dsh/dsh-z-connector/memory-providers-data/<providerId>/`（按 `agentId` 子目录隔离）；安装与卸载严格执行安装标记文件（`.dsh-memory-provider.json`）核验，卸载一律采用移入 `backups/uninstalled-provider-*` 归档，不硬删用户记忆数据。
 4. **密钥全链路脱敏**：所有 `type: "secret"` 或 `sensitive: true` 的配置字段在 API 读取、错误诊断与日志输出中强制掩码为 `********`。
 
 ---
@@ -480,5 +480,5 @@ Memory Provider Protocol（简称 **MPP**）定义了 `dsh_z_connector` 记忆�
    - 使用同一套协议一致性测试套件（Contract Suite）同时验证默认模块 `narrative-card`、内置模块 `local-vector` 以及 `stdio` JSON-RPC 子进程 Provider：注册、发现、初始化、`write`（含重复事件幂等）、`query`、`update`（含版本递增与冲突）、`delete`（含无范围拦截与按范围删除）、`startSession`/`endSession`、`getContext`、磁盘持久化重启恢复、安装与归档卸载。
 3. **多维隔离与故障稳定性测试（`scripts/test-memory-provider-isolation.mjs`）**：
    - 多 Agent（`agentId`）物理隔离、多会话（`sessionId` / `group` vs `private`）与跨平台（`qq` vs `bili`）隐私隔离、并发读写串行安全、Provider 抛错/超时熔断降级、子进程异常退出隔离、目标模块初始化失败时的自动回滚恢复。
-4. **宿主 API 与动态 GUI 契约测试（`plugins/surfcore/scripts/test-memory-provider-api.mjs`）**：
-   - 验证 `/dsh-surfcore/api/memory-providers` 全部管理动作（列表、详情、配置保存与脱敏、健康检查、初始化/关闭、安全切换、安装/卸载）及 `client.js` 动态配置渲染契约。
+4. **宿主 API 与动态 GUI 契约测试（`plugins/dsh-z-connector/scripts/test-memory-provider-api.mjs`）**：
+   - 验证 `/dsh-z-connector/api/memory-providers` 全部管理动作（列表、详情、配置保存与脱敏、健康检查、初始化/关闭、安全切换、安装/卸载）及 `client.js` 动态配置渲染契约。

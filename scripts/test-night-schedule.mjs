@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   normalizeNightWindows, buildNightSchedule, nextPendingSlot, markScheduleSlot,
   qualityByWindow, minToHHMM,
-} from '../plugins/surfcore/tools/lib/night-schedule.mjs';
+} from '../plugins/dsh-z-connector/tools/lib/night-schedule.mjs';
 
 const windows = [
   { start: '06:00', end: '08:00', wakes: 3 },

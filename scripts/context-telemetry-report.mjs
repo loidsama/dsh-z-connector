@@ -189,7 +189,7 @@ function fmt(n) {
 
 export function formatReport(report) {
   const lines = [];
-  lines.push('=== SurfCore 上下文遥测基线 ===');
+  lines.push('=== DSH-Z-Connector 上下文遥测基线 ===');
   lines.push(`记录 ${fmt(report.records)} 条 · 唤醒 ${fmt(report.wakes)} 次 · 模型调用 ${fmt(report.totals.modelCalls)} 次`);
   lines.push(`输入 ${fmt(report.totals.inputTokens)}（cache hit ${fmt(report.totals.cacheHitTokens)} / miss ${fmt(report.totals.cacheMissTokens)} / hit 率 ${report.totals.cacheHitRatePct}%）`);
   lines.push(`输出 ${fmt(report.totals.outputTokens)} · 工具 ${fmt(report.totals.toolCalls)} 次 · 工具结果合计 ${fmt(report.totals.toolResultChars)} 字符（中位 ${fmt(report.totals.medianToolResultChars)}）`);
@@ -230,13 +230,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = parseArgs(process.argv.slice(2));
   const bridgeFile = args.bridge || path.join(root, 'state', 'context-telemetry-bridge.jsonl');
   const dshHome = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
-  const pluginFile = args.plugin || path.join(dshHome, 'surfcore', 'context-telemetry-plugin.jsonl');
+  const pluginFile = args.plugin || path.join(dshHome, 'dsh-z-connector', 'context-telemetry-plugin.jsonl');
   let records = [...readLines(bridgeFile), ...readLines(pluginFile)];
-  // 默认只保留 token-budget 已跟踪的 SurfCore 会话，避免把普通 DSH 编码会话混进基线。
+  // 默认只保留 token-budget 已跟踪的 DSH-Z-Connector 会话，避免把普通 DSH 编码会话混进基线。
   // bridge 的 wake 记录没有 session 的也保留，用于看唤醒频率。
   let allow = null;
   try {
-    const daily = JSON.parse(fs.readFileSync(path.join(dshHome, 'surfcore', 'token-usage-daily.json'), 'utf8'));
+    const daily = JSON.parse(fs.readFileSync(path.join(dshHome, 'dsh-z-connector', 'token-usage-daily.json'), 'utf8'));
     const ids = Object.keys(daily.sessions ?? {});
     if (ids.length) allow = new Set(ids);
   } catch {}

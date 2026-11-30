@@ -715,7 +715,7 @@ export function createTokenLedger({
    * 当天（自然日）按类别汇总的用量：QQ 会话 / 其他（黑话学习等）。
    *
    * 用途：设置页的「今日额度」和 QQ 桥接的兜底闸门。权威的当日用量由插件用
-   * `session/event` 采集（见 plugins/surfcore/lib/token-budget.js）；这里只作为
+   * `session/event` 采集（见 plugins/dsh-z-connector/lib/token-budget.js）；这里只作为
    * 插件不可用 / 刚启动时的回落，所以**只按采样时间过滤**，不尝试把投影基线
    * 拆到某一天（基线没有逐时明细，硬拆只会算错）。
    *

@@ -1,7 +1,7 @@
 # 阶段四测试与稳定性验证报告（TEST REPORT）
 
 **项目版本**：`0.1.0`  
-**测试环境**：Windows 11 (`win32 x64`) · Node.js `v26.13.1` · 独立临时状态沙箱（`os.tmpdir()` 隔离 `DSH_HOME` 与 `SURFCORE_QQBOT_ROOT`，不触碰本机真实 `~/.dsh`）  
+**测试环境**：Windows 11 (`win32 x64`) · Node.js `v26.13.1` · 独立临时状态沙箱（`os.tmpdir()` 隔离 `DSH_HOME` 与 `DSH_Z_CONNECTOR_QQBOT_ROOT`，不触碰本机真实 `~/.dsh`）  
 **测试准则**：所有自动化测试均运行真实业务代码、真实磁盘原子写入、真实 `stdio` 子进程 IPC 与真实 HTTP/VM 协议夹具，不使用虚构客户端替代核心验证。
 
 ---
@@ -13,9 +13,9 @@
 | **MPP v1.0 协议与外部通道单测** | `node scripts/test-memory-provider-protocol.mjs` | 1（6 组断言） | 全部通过 | PASS |
 | **MPP v1.0 五类实例一致性与生命周期测试** | `node scripts/test-memory-provider-manager.mjs` | 1（5 套完整引擎） | 全部通过 | PASS |
 | **多 Agent / 多会话隔离、并发与异常回滚测试** | `node scripts/test-memory-provider-isolation.mjs` | 1（6 大场景） | 全部通过 | PASS |
-| **宿主管理路由与动态 GUI 表单契约测试** | `node plugins/surfcore/scripts/test-memory-provider-api.mjs` | 1（6 大场景） | 全部通过 | PASS |
+| **宿主管理路由与动态 GUI 表单契约测试** | `node plugins/dsh-z-connector/scripts/test-memory-provider-api.mjs` | 1（6 大场景） | 全部通过 | PASS |
 | **全仓库离线安全、通信与协议审计套件** | `npm run test:audit` | 155 | 155 / 155 通过 | PASS |
-| **插件宿主与设置界面回归测试套件** | `npm --prefix plugins/surfcore test` | 38 | 38 / 38 通过 | PASS |
+| **插件宿主与设置界面回归测试套件** | `npm --prefix plugins/dsh-z-connector test` | 38 | 38 / 38 通过 | PASS |
 | **版本、核心引用、预设补丁与安装清单门禁** | `version.mjs` / `test-core-rev-sync` / `test-agent-preset-patches` / `test-release-manifest` | 4 | 4 / 4 通过 | PASS |
 | **本机真实 DSH 宿主挂载与在线联调** | `node scripts/setup-dsh.mjs` + 真实 DSH 会话探针 | — | 需用户授权访问 `~/.dsh` 后执行 | 待授权 |
 
@@ -86,9 +86,9 @@
 
 ### 2.4 管理 HTTP 接口与动态 GUI 契约集成测试
 
-- **测试脚本**：[`plugins/surfcore/scripts/test-memory-provider-api.mjs`](../plugins/surfcore/scripts/test-memory-provider-api.mjs)、[`plugins/surfcore/scripts/test-client-contract.mjs`](../plugins/surfcore/scripts/test-client-contract.mjs)、[`plugins/surfcore/scripts/test-ui-contrast.mjs`](../plugins/surfcore/scripts/test-ui-contrast.mjs)、[`scripts/test-theme-tokens.mjs`](../scripts/test-theme-tokens.mjs)
-- **测试目的**：验证 `/dsh-surfcore/api/memory-providers` 完整 HTTP 动作、跨进程 `memory-inbox.jsonl` 自动增量摄取与提示词生成、合体配置 `memory.mode` 双向同步，以及前端 `MemoryProviderSchemaForm` 动态表单渲染契约与深浅色主题对比度合规性。
-- **测试环境**：Node.js `v26.13.1`，独立模拟 `DSH_HOME` 与 `SURFCORE_QQBOT_ROOT`。
+- **测试脚本**：[`plugins/dsh-z-connector/scripts/test-memory-provider-api.mjs`](../plugins/dsh-z-connector/scripts/test-memory-provider-api.mjs)、[`plugins/dsh-z-connector/scripts/test-client-contract.mjs`](../plugins/dsh-z-connector/scripts/test-client-contract.mjs)、[`plugins/dsh-z-connector/scripts/test-ui-contrast.mjs`](../plugins/dsh-z-connector/scripts/test-ui-contrast.mjs)、[`scripts/test-theme-tokens.mjs`](../scripts/test-theme-tokens.mjs)
+- **测试目的**：验证 `/dsh-z-connector/api/memory-providers` 完整 HTTP 动作、跨进程 `memory-inbox.jsonl` 自动增量摄取与提示词生成、合体配置 `memory.mode` 双向同步，以及前端 `MemoryProviderSchemaForm` 动态表单渲染契约与深浅色主题对比度合规性。
+- **测试环境**：Node.js `v26.13.1`，独立模拟 `DSH_HOME` 与 `DSH_Z_CONNECTOR_QQBOT_ROOT`。
 - **输入条件**：依次发送 `GET /memory-providers`、`POST { action: 'install' }`、`toggle`、`configure`（含 `secret` 字段与二次提交 `********`）、`switch`（切至第三方模块、切至 `local-vector`、切回 `narrative-card`）及非法动作请求；扫描 `client.js` 组件结构与 CSS 主题变量。
 - **预期结果**：HTTP 响应中的 `secret` 始终为 `********` 且二次保存不丢失真实口令；激活第三方模块后自动读取 `memory-inbox.jsonl` 与 `bili-memory.json` 生成按平台隔离的提示词文件（B站提示词不含 QQ 私聊内容）；动态表单完整覆盖协议定义的各字段类型；界面对比度满足可读性门禁。
 - **实际结果**：全部接口断言、动态表单契约与对比度门禁均通过。
@@ -98,7 +98,7 @@
 
 ### 2.5 Connector 核心回归与发布门禁测试
 
-- **测试脚本**：`npm run test:audit`（155 个脚本）+ `npm --prefix plugins/surfcore test`（38 个脚本）+ 静态发布门禁
+- **测试脚本**：`npm run test:audit`（155 个脚本）+ `npm --prefix plugins/dsh-z-connector test`（38 个脚本）+ 静态发布门禁
 - **测试目的**：确认本次架构完善与 Memory Provider 协议引入未破坏任何既有核心功能（DSH 会话桥接、流式事件、主动搭话、工具权限硬隔离、语音/表情/B站调度、Token 额度账本、角色快照与更新机制）。
 - **测试环境**：Node.js `v26.13.1`，本地回环模拟网关与临时文件系统。
 - **修复的存量洁净环境问题**：
@@ -106,7 +106,7 @@
   2. `scripts/test-stickers.mjs` 原先硬编码读取未入库的 `config.json`，已补充在无用户 `config.json` 时自动回退读取 `config.example.json`，确保全新克隆仓库直接通过测试；
   3. `scripts/apply-update.mjs` 中 `robocopy` 原先缺少 `/IS /IT` 参数，当新旧版本文件字节数相同且落在同一时间戳粒度内时会跳过覆盖，已补充 `/IS /IT` 修复该偶发更新漏写问题。
 - **实际结果**：
-  - `plugins/surfcore` 测试集：**38 / 38 全部通过**；
+  - `plugins/dsh-z-connector` 测试集：**38 / 38 全部通过**；
   - `test:audit` 全量审计测试集：**155 / 155 全部通过**；
   - `version.mjs check`、`test-core-rev-sync.mjs`、`test-agent-preset-patches.mjs`、`test-release-manifest.mjs`：**全部通过**。
 - **是否通过**：**通过（PASS）**
@@ -117,5 +117,5 @@
 
 依据 [`AGENTS.md`](../AGENTS.md) 第 2.3 条与 [`项目要求.md`](../项目要求.md) 约定，以下涉及访问或修改用户本机 `~/.dsh` 目录及连接运行中 DSH 桌面端的操作**尚未自动执行**，待用户授权后可立即运行：
 
-1. **挂载插件与预设到本机 DSH Profile**：`node scripts/setup-dsh.mjs`（会自动备份原配置并在 `~/.dsh` 当前 profile 中注册 `surfcore` bundle 与 MCP 工具）。
+1. **挂载插件与预设到本机 DSH Profile**：`node scripts/setup-dsh.mjs`（会自动备份原配置并在 `~/.dsh` 当前 profile 中注册 `dsh-z-connector` bundle 与 MCP 工具）。
 2. **真实 DSH Web 网关连接与会话创建/退役联调**：探测本机运行中的 DSH 动态端口，验证真实 `session/create`、`remote.mux` 流式推送与设置窗口 GUI 实时交互。

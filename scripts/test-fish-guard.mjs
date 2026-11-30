@@ -13,9 +13,9 @@ import {
 import {
   DEFAULT_BILI_FISH_GUARD, assessFishFlood, fishGuardStateSummary, isFishName as biliIsFish, isFishComment,
   likeFishComments, normalizeBiliFishGuard, planFishGuard, recordFishGuardCheck,
-} from '../plugins/surfcore/tools/lib/fish-guard.mjs';
+} from '../plugins/dsh-z-connector/tools/lib/fish-guard.mjs';
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-fish-guard-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-fish-guard-'));
 const tmpState = () => path.join(tmpDir, `state-${Math.random().toString(36).slice(2)}.json`);
 
 const now = Date.now();
@@ -422,7 +422,7 @@ assert.equal(normalizeBiliFishGuard({ forceGather: false }).forceGather, false);
 // 2026-10-23 用户定：聚拢回复占主动评论额度（comment），不是回复额度（reply）。
 // 这条是跨文件契约，防止以后改 GATE_KIND/记账时悄悄退回 reply。
 {
-  const src = fs.readFileSync(new URL('../plugins/surfcore/tools/commands/comment.mjs', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../plugins/dsh-z-connector/tools/commands/comment.mjs', import.meta.url), 'utf8');
   assert.ok(src.includes('const FISH_GATHER'), 'comment.mjs 缺少 FISH_GATHER 判定');
   assert.ok(src.includes("FISH_GATHER ? 'comment'"), '聚拢回复没有优先走 comment 账');
   assert.ok(src.includes("parent && !FISH_GATHER ? ['--reply']"), '聚拢回复仍会被记成 reply');

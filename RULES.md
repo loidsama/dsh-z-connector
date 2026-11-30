@@ -4,7 +4,7 @@
 
 模式由**桥接控制台**（默认 `http://127.0.0.1:3100`）顶部的模式按钮切换，也可直接改 DSH 设置的 `qq-mode` 命名空间；
 控制台会**同时**写穿到 DSH 设置与本地 `qq-bridge/state/mode.json`，两者保持一致。
-（DSH 设置页统一由 `surfcore` 插件接管，架构详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。）
+（DSH 设置页统一由 `dsh-z-connector` 插件接管，架构详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。）
 桥接每 5 秒读取一次；控制台切换立即应用。会话持久化记录创建时的模式、preset 和管理员边界，权限变化时自动撤销旧会话映射和二代 token，并在下次消息到达时重建，避免继续使用旧的高权限 preset。升级前没有这些权限元数据的旧会话也会重建一次，历史仍保留在 DSH。
 全新安装运行 `scripts/setup-dsh.mjs` 后，DSH 设置与本地兜底默认均为 `reserved2`；若已存在 `state/mode.json` 或 DSH 设置旧值，脚本不会覆盖。
 
@@ -46,7 +46,7 @@
 8. **静默模式**：`current-role.json` 的 `mode: "silent"` 时，群友消息不再投递给 agent（仅记录日志），只有管理员消息可对话。
 9. **入站人的黑名单（`deny.users`）**：桥接在 `handleIncoming()` 的**最前面**按发送者拦一次（`senderBlocked()`）—— 名单里的人，无论在哪个群还是私聊，消息一律不入库、不进上下文、不写记忆卡、不计鱼群、不触发唤醒；`handlePokeNotice()` 同样拦（拍一拍不能当唤醒后门）。优先级高于 `allow.*` 和 `allowAllWhenEmpty`；**只拦入站**，不放松发送侧白名单。设置页在「QQ 白名单」卡片正下方。
 10. **跨平台来源与自我识别**：身份的锚点只有一份（`src/self-identity.js`），QQ 桥接与 B站 生物钟都调它，不许在各处手拼「你是谁」。任何进入模型的内容都要能回答「属于哪个平台」——合并转发/QQ 图片走 `formatForwardResponse()` 的 `platform/source/notice`，提示词每轮再带【来源判断】；**不要按内容相似度猜平台**。隐私：B站 侧只拿打码 QQ 号（`328****288`），任何公开输出都不写完整 QQ 号/群号。
-    - **只准自己互认**（2026-10-23 用户追加）：B站 评论/私信/动态/转发动态发送前有一道**确定性硬闸**（`src/identity-guard.js` + `plugins/surfcore/tools/lib/outbound-guard.mjs`）：主人 QQ、主人 B站 mid、对齐表里别人的账号、任何「QQ/群号 + 数字」形态一律拒发（exit 9，错误里的号码打码）。它只拦这些已知 ID，不拦普通数字与昵称；QQ 群侧仍靠提示词规则约束。详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+    - **只准自己互认**（2026-10-23 用户追加）：B站 评论/私信/动态/转发动态发送前有一道**确定性硬闸**（`src/identity-guard.js` + `plugins/dsh-z-connector/tools/lib/outbound-guard.mjs`）：主人 QQ、主人 B站 mid、对齐表里别人的账号、任何「QQ/群号 + 数字」形态一律拒发（exit 9，错误里的号码打码）。它只拦这些已知 ID，不拦普通数字与昵称；QQ 群侧仍靠提示词规则约束。详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ## 提示词分层边界（仿真 / 人格 / 记忆卡）
 
@@ -55,7 +55,7 @@
 | 层 | 位置 | 管什么 | 生效方式 |
 | --- | --- | --- | --- |
 | **仿真提示词**（两代各一份） | `dsh/agent-presets/qq-chat/agent.cordis.yml`（一代）与 `qq-chat-v2/agent.cordis.yml`（二代）的 `persona.prefix` | 怎么调工具、怎么参与群聊（行为与协议：安全规则、工具协议、唤醒/分条/记忆/黑话等） | 控制台可按代次分别编辑；保存会写仓库源文件并同步到 `~/.dsh/.agent-presets/<preset>/`；**新会话**自动用新版，**正在进行的 QQ 会话**需 `POST /api/session/reset` 或重启 DSH |
-| **角色人格（总容器）** | `~/.dsh/surfcore/characters/<id>/`（`character.json` / `persona.md` / `memory/` / `bili/` / `snapshots/`） | 一个角色 = 人格卡 + 衰减/全量记忆卡 + B站 行为账本；加载别的角色会先把旧角色存档 | 设置页「角色」页新建/加载/存档/回档；切换时停桥接+生物钟、清会话、换 `current.json`（epoch+1）后重启。完整架构见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| **角色人格（总容器）** | `~/.dsh/dsh-z-connector/characters/<id>/`（`character.json` / `persona.md` / `memory/` / `bili/` / `snapshots/`） | 一个角色 = 人格卡 + 衰减/全量记忆卡 + B站 行为账本；加载别的角色会先把旧角色存档 | 设置页「角色」页新建/加载/存档/回档；切换时停桥接+生物钟、清会话、换 `current.json`（epoch+1）后重启。完整架构见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | **人格提示词** | 当前角色的 `characters/<id>/persona.md`（旧布局回退 `roles/<人格名>.md`） | AI 是谁、什么性格、怎么说话（人设与语气） | 桥接每条消息前注入，**保存即生效** |
 | **记忆卡**（第三层，和人格卡并列） | 当前角色的 `characters/<id>/memory/memory-card-prompt-{qq,bili}.md`；全量卡：`memory-card-full.jsonl` + `-stats.json`（**不生成 prompt**） | 她自己的长期记忆：B站冲浪、QQ 聊天、和主人的重要互动；衰减卡按重要度/时间模糊或遗忘，全量卡只存档、永久清晰 | 插件宿主维护；QQ 下一条消息 / B站 下一次醒来只读衰减卡的注入文件；全量卡不进提示词，控制台/API 按需搜索/召回。架构说明见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 

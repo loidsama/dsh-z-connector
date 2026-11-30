@@ -65,7 +65,7 @@ const DEFAULT_RULES = {
     // 测试夹具/回归脚本：里面是刻意构造的假 ID 与假凭据
     'scripts/test-', 'scripts/console-ui-', 'scripts/fixtures/', 'scripts/audit-bridge-harness.mjs',
     // 插件自己的测试也是同一性质（2026-10-26：test-store.mjs 的 `apiKey: 'sk-test-secret'` 被报）。
-    'plugins/surfcore/scripts/test-',
+    'plugins/dsh-z-connector/scripts/test-',
     'scripts/check-onebot-status.mjs', 'scripts/send-test-group.mjs', 'scripts/send-voice.mjs',
     'scripts/setup-dsh.mjs', 'scripts/patch-', 'scripts/verify-', 'scripts/probe-',
     // ── 以下三项来自一次独立复核：在**全新克隆**里扫描会报 15 条命中，全部是误报，

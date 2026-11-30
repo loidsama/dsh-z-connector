@@ -25,7 +25,7 @@ test('桥接：读 mode / 检索块 / 只在 vector 模式注入，不写向量�
 });
 
 test('插件：独立维护器启动/状态/API，且不 import 记忆卡写函数', () => {
-  const index = read('plugins/surfcore/lib/index.js');
+  const index = read('plugins/dsh-z-connector/lib/index.js');
   assert.match(index, /startVectorMemoryTimer\(\{ log: pluginLog \}\)/);
   assert.match(index, /vectorMemory: vectorMemoryStatusNow\(\)/);
   assert.match(index, /\/vector-memory/);
@@ -35,13 +35,13 @@ test('插件：独立维护器启动/状态/API，且不 import 记忆卡写函�
   assert.match(index, /rebuild-selected/);
   assert.match(index, /registerAllInstalledModels/);
   assert.match(index, /missingIndexes/);
-  const client = read('plugins/surfcore/lib/client.js');
+  const client = read('plugins/dsh-z-connector/lib/client.js');
   assert.match(client, /为多个模型重建索引/);
   assert.match(client, /已有索引/);
   assert.match(client, /indexPickerOpen/);
   assert.match(client, /cloud:\$\{provider\.id\}/);
 
-  const maintainer = read('plugins/surfcore/lib/vector-memory.js');
+  const maintainer = read('plugins/dsh-z-connector/lib/vector-memory.js');
   assert.match(maintainer, /activeMemoryPaths\(\)/);
   assert.match(maintainer, /recordTextHash/);
   assert.match(maintainer, /writeVectorIndex\(paths/);
@@ -55,7 +55,7 @@ test('插件：独立维护器启动/状态/API，且不 import 记忆卡写函�
 });
 
 test('配置：memory.mode 默认 narrative，vectorMemory 独立默认开', () => {
-  const store = read('plugins/surfcore/lib/store.js');
+  const store = read('plugins/dsh-z-connector/lib/store.js');
   assert.match(store, /mode: 'narrative'/);
   assert.match(store, /vectorMemory: \{ \.\.\.DEFAULT_VECTOR_MEMORY_CONFIG, packLinks: \{ \.\.\.DEFAULT_VECTOR_MEMORY_CONFIG\.packLinks \} \}/);
   assert.match(store, /normalizeVectorMemoryConfig\(next\.vectorMemory\)/);
@@ -63,7 +63,7 @@ test('配置：memory.mode 默认 narrative，vectorMemory 独立默认开', () 
 });
 
 test('B站：vector 模式注入检索块，narrative 才注入记忆卡', () => {
-  const scheduler = read('plugins/surfcore/lib/scheduler.js');
+  const scheduler = read('plugins/dsh-z-connector/lib/scheduler.js');
   assert.match(scheduler, /vectorRecallBlockForBili/);
   assert.match(scheduler, /platform: 'bili'/);
   assert.match(scheduler, /if \(unified\.memory\?\.mode === 'vector'\) return ''/);
@@ -71,7 +71,7 @@ test('B站：vector 模式注入检索块，narrative 才注入记忆卡', () =>
 });
 
 test('桌宠：只要任意一套存储开着，就继续写共享 inbox', () => {
-  const pet = read('plugins/surfcore/lib/pet-chat.js');
+  const pet = read('plugins/dsh-z-connector/lib/pet-chat.js');
   assert.match(pet, /cardEnabled/);
   assert.match(pet, /vectorEnabled/);
   assert.match(pet, /if \(!cardEnabled && !vectorEnabled\) return 0;/);
@@ -88,20 +88,20 @@ test('核心：检索排除 sensitive、bili 平台过滤、渲染有硬上限',
 });
 
 test('记忆库：只读列表/语义搜索接线，不写记录/索引', () => {
-  const index = read('plugins/surfcore/lib/index.js');
+  const index = read('plugins/dsh-z-connector/lib/index.js');
   assert.match(index, /library-list/);
   assert.match(index, /library-search/);
   assert.match(index, /listVectorMemoryRecords/);
   assert.match(index, /searchVectorMemoryRecords/);
 
-  const maintainer = read('plugins/surfcore/lib/vector-memory.js');
+  const maintainer = read('plugins/dsh-z-connector/lib/vector-memory.js');
   assert.match(maintainer, /export function listVectorMemoryRecords/);
   assert.match(maintainer, /export async function searchVectorMemoryRecords/);
   assert.match(maintainer, /record\.sensitive !== true/);
   assert.match(maintainer, /platform: 'all'/);
   assert.match(maintainer, /vector\.index-missing/);
 
-  const client = read('plugins/surfcore/lib/client.js');
+  const client = read('plugins/dsh-z-connector/lib/client.js');
   assert.match(client, /library-list/);
   assert.match(client, /library-search/);
   assert.match(client, /记忆库/);

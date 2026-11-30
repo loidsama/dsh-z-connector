@@ -9,7 +9,7 @@
 Connector 提供两套互补的本地本机回环管理界面：
 
 1. **DSH 内置设置窗口（主入口）**
-   - 位置：打开 DSH 客户端 → **设置** → **SurfCore**（实现位于 [`plugins/surfcore/lib/client.js`](../plugins/surfcore/lib/client.js)，后端路由位于 [`plugins/surfcore/lib/index.js`](../plugins/surfcore/lib/index.js)）。
+   - 位置：打开 DSH 客户端 → **设置** → **DSH-Z-Connector**（实现位于 [`plugins/dsh-z-connector/lib/client.js`](../plugins/dsh-z-connector/lib/client.js)，后端路由位于 [`plugins/dsh-z-connector/lib/index.js`](../plugins/dsh-z-connector/lib/index.js)）。
    - 覆盖能力：运行概览与一键启停、多角色与分层人格卡管理、主动搭话（目的机制）、QQ 桥接与黑白名单、B站作息与互动参数、Token 每日预算、语音与桌面分身配置、**记忆与 Memory Provider 模块管理**、跨平台身份对齐、扩展查看与系统体检诊断。
 2. **独立桥接控制台（辅助监控面）**
    - 默认地址：`http://127.0.0.1:3100`（仅监听回环地址，使用 `state/console-token` 鉴权，页面位于 [`public/console.html`](../public/console.html)）。
@@ -19,10 +19,10 @@ Connector 提供两套互补的本地本机回环管理界面：
 
 ## 2. Memory Provider 图形化管理操作流程
 
-在 **SurfCore 设置 → 记忆 → 记忆模块管理** 标签页中，普通用户无需编辑任何 JSON 文件即可完成记忆模块的完整管理：
+在 **DSH-Z-Connector 设置 → 记忆 → 记忆模块管理** 标签页中，普通用户无需编辑任何 JSON 文件即可完成记忆模块的完整管理：
 
 1. **查看已发现模块与状态**
-   - 列表展示所有内置模块（`narrative-card`、`local-vector`）及 `~/.dsh/surfcore/memory-providers/` 下发现的第三方模块。
+   - 列表展示所有内置模块（`narrative-card`、`local-vector`）及 `~/.dsh/dsh-z-connector/memory-providers/` 下发现的第三方模块。
    - 每张模块卡片直观展示：模块名称、ID、版本号、兼容协议版本、运行模式（`ESM 进程内` / `stdio 子进程`）、能力标签、当前生命周期状态（`运行中`、`降级保护`、`异常`、`已关闭`、`待加载`）、健康检查延迟及读写统计。
    - 若本地扩展目录中存在 `manifest.json` 损坏或协议不兼容的模块，顶部告警栏会直接列出目录名、错误码与修复建议，绝不静默忽略。
 2. **动态参数配置**
@@ -34,7 +34,7 @@ Connector 提供两套互补的本地本机回环管理界面：
    - 切换模块**绝不删除或覆盖**原模块已保存的记忆数据，随时可无损切回。
 4. **安装与归档卸载第三方模块**
    - **本地安装**：选择包含 `manifest.json` 的本地文件夹点击 **安装模块**。新安装的第三方模块一律默认处于 **未启用** 状态，必须由用户确认信任后手动点击 **启用模块**（若模块声明了网络/远程存储访问，还需显式授权远程权限）。
-   - **归档卸载**：点击第三方模块的 **归档卸载** 时，系统先拒绝卸载当前正在使用的模块；确认非活动后，将模块代码目录移入 `~/.dsh/surfcore/backups/` 归档备份，并**完整保留**该模块在 `memory-providers-data/` 下生成的用户记忆数据。
+   - **归档卸载**：点击第三方模块的 **归档卸载** 时，系统先拒绝卸载当前正在使用的模块；确认非活动后，将模块代码目录移入 `~/.dsh/dsh-z-connector/backups/` 归档备份，并**完整保留**该模块在 `memory-providers-data/` 下生成的用户记忆数据。
 
 ---
 
@@ -42,7 +42,7 @@ Connector 提供两套互补的本地本机回环管理界面：
 
 ### 3.1 网络与接口准入边界
 
-- **仅限回环访问**：`/dsh-surfcore/api/*`、`/dsh-surfcore/pet-api/*` 与桥接控制台 `:3100` 均强制校验回环 `Host` 头（防御 DNS Rebinding），写操作要求 `application/json` 与同源 `Origin` 校验，并接入 DSH 宿主连接鉴权或独立定长比较令牌（`timingSafeEqual`）。
+- **仅限回环访问**：`/dsh-z-connector/api/*`、`/dsh-z-connector/pet-api/*` 与桥接控制台 `:3100` 均强制校验回环 `Host` 头（防御 DNS Rebinding），写操作要求 `application/json` 与同源 `Origin` 校验，并接入 DSH 宿主连接鉴权或独立定长比较令牌（`timingSafeEqual`）。
 - **SSRF 防护**：联网搜索与媒体抓取统一经过 `src/net-safety.js`，对域名解析出的所有 IPv4/IPv6 地址校验私网/回环段并固定已验证 IP，阻断内网探测与重定向绕过。
 
 ### 3.2 Agent 工具与权限隔离

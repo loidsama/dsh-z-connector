@@ -23,7 +23,7 @@ function stubFetch({ sha = REMOTE_SHA, version = '0.7.0', mode = 'ok', seen = []
     }
     if (u.includes('/contents/package.json')) {
       if (!version) return new Response('{}', { status: 404 });
-      const content = Buffer.from(JSON.stringify({ name: 'surfcore', version }), 'utf8').toString('base64');
+      const content = Buffer.from(JSON.stringify({ name: 'dsh-z-connector', version }), 'utf8').toString('base64');
       return new Response(JSON.stringify({ content, encoding: 'base64' }), { status: 200 });
     }
     if (u.includes('releases/latest') || u.includes('/releases') || u.includes('/tags')) {
@@ -34,7 +34,7 @@ function stubFetch({ sha = REMOTE_SHA, version = '0.7.0', mode = 'ok', seen = []
   return () => { globalThis.fetch = real; };
 }
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-upd-'));
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-upd-'));
 let failures = 0;
 const ok = (cond, label, extra = '') => {
   if (cond) console.log(`✅ ${label}`);
@@ -44,12 +44,12 @@ const ok = (cond, label, extra = '') => {
 function makeInstall(name, version) {
   const dir = path.join(base, name);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'surfcore', version }));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'dsh-z-connector', version }));
   return dir;
 }
 
 try {
-  const { inspectVersionComponent, inspectGitComponent } = await import('../plugins/surfcore/lib/updates.js');
+  const { inspectVersionComponent, inspectGitComponent } = await import('../plugins/dsh-z-connector/lib/updates.js');
 
   // 用例 1：老安装（无 meta），本地 0.6.22，远端 0.7.0 → 有更新
   {
@@ -141,7 +141,7 @@ try {
     process.env.PATH = '';
     process.env.Path = '';
     try {
-      const r = await inspectGitComponent({ id: 'surfcore', dir, kind: 'git' });
+      const r = await inspectGitComponent({ id: 'dsh-z-connector', dir, kind: 'git' });
       ok(r.status === 'unknown', '没有 git → status=unknown', JSON.stringify(r));
       ok(r.code === 'no-git', 'code=no-git（不是 not-a-repo）', String(r.code));
       ok(!String(r.reason).includes('不是 git 仓库'), '文案不再误导成"不是 git 仓库"', String(r.reason));
@@ -152,7 +152,7 @@ try {
   }
   // 用例 6.5：可选 token → 请求带 Authorization；不带 token → 不带（匿名 60 次/小时）
   {
-    const { setGitHubToken } = await import('../plugins/surfcore/lib/updates.js');
+    const { setGitHubToken } = await import('../plugins/dsh-z-connector/lib/updates.js');
     const dir = makeInstall('token-case', '0.6.22');
     const repo = `example/t65-${seq += 1}`;
     const seen = [];
@@ -194,7 +194,7 @@ try {
     };
     try {
       const r = await inspectVersionComponent({ versionRepo: repo, dir });
-      const { setGitHubToken } = await import('../plugins/surfcore/lib/updates.js');
+      const { setGitHubToken } = await import('../plugins/dsh-z-connector/lib/updates.js');
       setGitHubToken('');
       // tag 兜底只在"取不到版本号且取不到提交"时生效；这里两者都 404 → unknown，但不应崩溃
       ok(['unknown', 'latest', 'update', 'blocked'].includes(r.status), 'tag 兜底：状态合法', JSON.stringify(r));
@@ -269,8 +269,8 @@ try {
     process.env.Path = '';
     const restore = stubFetch({ version: '0.7.0' });
     try {
-      const { inspectComponent } = await import('../plugins/surfcore/lib/updates.js');
-      const r = await inspectComponent({ id: 'surfcore', name: 'SurfCore 本体', kind: 'git', dir, versionRepo: repo });
+      const { inspectComponent } = await import('../plugins/dsh-z-connector/lib/updates.js');
+      const r = await inspectComponent({ id: 'dsh-z-connector', name: 'DSH-Z-Connector 本体', kind: 'git', dir, versionRepo: repo });
       // 有更新但缺安装证据：检查阶段必须显示"被阻止"，不能进待办（否则点了失败、下次又弹）
       ok(r.status === 'blocked', '事故现场 → status=blocked', JSON.stringify(r));
       ok(r.code === 'evidence-insufficient', '事故现场 → code=evidence-insufficient', String(r.code));

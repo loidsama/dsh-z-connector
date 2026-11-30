@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createBillingService } from '../plugins/surfcore/lib/billing.js';
+import { createBillingService } from '../plugins/dsh-z-connector/lib/billing.js';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-billing-'));
-const state = path.join(root, 'surfcore');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-billing-'));
+const state = path.join(root, 'dsh-z-connector');
 const qq = path.join(root, 'repo');
 fs.mkdirSync(path.join(state, 'characters'), { recursive: true });
 fs.mkdirSync(path.join(qq, 'state'), { recursive: true });

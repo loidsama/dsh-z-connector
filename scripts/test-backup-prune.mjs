@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { backupGroupOf, pruneBackups } from '../plugins/surfcore/lib/store.js';
+import { backupGroupOf, pruneBackups } from '../plugins/dsh-z-connector/lib/store.js';
 
 const stamp = (n) => `2026-10-31T10-01-25-${String(880 + n).padStart(3, '0')}Z`;
 const name = (label, n, ext = '.json') => `${label}-${stamp(n)}${ext}`;
@@ -14,7 +14,7 @@ assert.equal(backupGroupOf(name('memory-card', 3, '.md')), 'memory-card');
 assert.equal(backupGroupOf(name('character-migration', 4, '')), 'character-migration');
 assert.equal(backupGroupOf('not-a-backup.json'), null);
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-backup-prune-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-backup-prune-'));
 try {
   const files = [
     ...Array.from({ length: 5 }, (_, i) => name('memory-card', i)),

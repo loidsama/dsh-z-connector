@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-Z-Connector Console",
+    "description": "DSH-Z-Connector: an independent open-source multi-channel Agent communication and pluggable Memory Provider Protocol (MPP v1.0) plugin for DeepSeek Harness, managing QQ, Bilibili, desktop pet, voice, personas, identity alignment, token budgets, and extensible integrations."
+  }
+}

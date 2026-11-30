@@ -65,7 +65,7 @@ try {
     }
     const pkg = JSON.parse(fs.readFileSync(path.join(f.home, 'profiles/web/package.json')));
     assert.equal(pkg.dependencies.existing, '1.0.0');
-    assert.deepEqual(pkg.dsh.profile.bundles, ['existing', 'surfcore']);
+    assert.deepEqual(pkg.dsh.profile.bundles, ['existing', 'dsh-z-connector']);
     assert.ok(
       fs.readdirSync(path.join(f.home, 'profiles/web')).some((name) => name.startsWith('package.json.bak-')),
       '写 profile package.json 前必须留备份',
@@ -105,10 +105,10 @@ try {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(fs.readFileSync(path.join(f.repo, 'state/mode.json'), 'utf8'), mode);
     const blocker = fixture('plugin-conflict', '[]\n');
-    fs.mkdirSync(path.join(blocker.home, 'plugins/surfcore'), { recursive: true });
-    fs.writeFileSync(path.join(blocker.home, 'plugins/surfcore/keep.txt'), 'keep');
+    fs.mkdirSync(path.join(blocker.home, 'plugins/dsh-z-connector'), { recursive: true });
+    fs.writeFileSync(path.join(blocker.home, 'plugins/dsh-z-connector/keep.txt'), 'keep');
     assert.notEqual(blocker.run().status, 0);
-    assert.equal(fs.readFileSync(path.join(blocker.home, 'plugins/surfcore/keep.txt'), 'utf8'), 'keep');
+    assert.equal(fs.readFileSync(path.join(blocker.home, 'plugins/dsh-z-connector/keep.txt'), 'utf8'), 'keep');
   });
 
   if (process.platform === 'win32') test('Windows runs the npm .cmd shim with literal profile arguments', () => {
@@ -148,9 +148,9 @@ fs.writeFileSync(file, JSON.stringify(pkg));
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /已回滚 profile/);
     const pkg = JSON.parse(fs.readFileSync(path.join(f.home, 'profiles/web/package.json'), 'utf8'));
-    assert.deepEqual(pkg.dsh.profile.bundles, ['existing'], '回滚后不能留下 surfcore 或丢失原 bundle');
+    assert.deepEqual(pkg.dsh.profile.bundles, ['existing'], '回滚后不能留下 dsh-z-connector 或丢失原 bundle');
     assert.equal(pkg.dependencies.existing, '1.0.0');
-    assert.equal(pkg.dependencies.surfcore, undefined);
+    assert.equal(pkg.dependencies['dsh-z-connector'], undefined);
   });
 } finally {
   // Resolve the exact fixture root before removing this test's temporary files.

@@ -15,7 +15,7 @@ const ok = (cond, label, extra = '') => {
 // 1) 配置版本戳：文件改动后戳变化；缺失戳不过期（兼容旧客户端）
 {
   const { fileStamp, isStale } = await import('../src/config-stamps.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-stamp-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-stamp-'));
   const file = path.join(dir, 'config.json');
   fs.writeFileSync(file, '{"a":1}');
   const s1 = fileStamp(file);
@@ -47,13 +47,13 @@ const ok = (cond, label, extra = '') => {
   const src = fs.readFileSync(path.resolve('src/bridge.js'), 'utf8');
   ok(src.includes("code: 'VOICE_DISABLED'"), '总闸关闭返回 VOICE_DISABLED');
   ok(src.includes("code: 'VOICE_TOOL_DISABLED'"), '工具关闭返回 VOICE_TOOL_DISABLED');
-  ok(/hint: '设置 → SurfCore → 语音/.test(src), '总闸提示指向语音页');
-  ok(/hint: '设置 → SurfCore → 语音/.test(src), '工具提示指向语音页');
+  ok(/hint: '设置 → DSH-Z-Connector → 语音/.test(src), '总闸提示指向语音页');
+  ok(/hint: '设置 → DSH-Z-Connector → 语音/.test(src), '工具提示指向语音页');
 }
 
 // 4) 服务端保存必须支持并发拒绝（配置双写覆盖）
 {
-  const src = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+  const src = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
   ok(src.includes('CONFIG_STALE'), '保存冲突返回 CONFIG_STALE');
   ok(src.includes('baseStamp'), '保存读取客户端带来的戳');
   ok(/stamps: \{[\s\S]{0,200}qq: fileStamp\(QQ_CONFIG\)/.test(src), 'GET /config 返回 qq 戳');
@@ -61,7 +61,7 @@ const ok = (cond, label, extra = '') => {
 
 // 5) 客户端：保存带戳、409 不盲目覆盖
 {
-  const src = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+  const src = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
   ok(src.includes('baseStamp: configStamps'), '保存时回传 baseStamp');
   ok(/CONFIG_STALE\|已被别处修改/.test(src), '客户端识别冲突并提示重新读取');
   ok(src.includes('语音开关'), '语音页必须有总闸/工具开关卡片');

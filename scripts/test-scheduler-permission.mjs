@@ -2,7 +2,7 @@
 // 背景：会话 cwd 为 Windows 用户目录时在 workspace-write 下可能起不了命令，定时任务只能干等审批。
 // 这里只测纯逻辑（mock ctx.permissionPresets / ctx.sessions），不碰真实 DSH。
 import assert from 'node:assert/strict';
-import { applySessionPermission, applySessionPermissionTo } from '../plugins/surfcore/lib/scheduler.js';
+import { applySessionPermission, applySessionPermissionTo } from '../plugins/dsh-z-connector/lib/scheduler.js';
 
 function makeCtx({ session = null, current = 'workspace-write', throwSet = false } = {}) {
   const calls = [];

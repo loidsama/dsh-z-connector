@@ -2,21 +2,21 @@
 /**
  * 独立更新执行器：等 DSH 宿主退出后，再把新文件覆盖到目标目录。
  *
- * 为什么必须独立进程：SurfCore 插件跑在 DSH 宿主进程里，而"目标目录"就是宿主正在
- * 加载的模块目录（~/.dsh/plugins/surfcore → junction → 仓库根）。在进程内 cpSync 覆盖
+ * 为什么必须独立进程：DSH-Z-Connector 插件跑在 DSH 宿主进程里，而"目标目录"就是宿主正在
+ * 加载的模块目录（~/.dsh/plugins/dsh-z-connector → junction → 仓库根）。在进程内 cpSync 覆盖
  * 正在使用的模块，会让宿主直接终止（0xFFFF7003，无异常栈），更新也不会落地。
  * 所以下载/解压都在进程内做（安全），**覆盖动作交给这个脚本，在宿主退出后执行**。
  *
  * 用法（由 updates.js 生成参数）：
- *   node scripts/apply-update.mjs --pending ~/.dsh/surfcore/updates-pending.json
+ *   node scripts/apply-update.mjs --pending ~/.dsh/dsh-z-connector/updates-pending.json
  *
  * pending.json:
  *   {
  *     "kind": "zip" | "git",
- *     "target": "D:/surfcore",
- *     "staging": "~/.dsh/surfcore/staging/surfcore-1729...",   // zip 用
+ *     "target": "D:/dsh-z-connector",
+ *     "staging": "~/.dsh/dsh-z-connector/staging/dsh-z-connector-1729...",   // zip 用
  *     "branch": "main",                                        // git 用
- *     "component": "surfcore",
+ *     "component": "dsh-z-connector",
  *     "to": "0.6.11",
  *     "waitPid": 12345,
  *     "createdAt": "2026-10-28T..."

@@ -25,7 +25,7 @@ export function checkProfileMcp(home, { ids = REQUIRED_MCP_IDS } = {}) {
       name,
       file,
       missing: ids.filter((id) => !new RegExp(`(^|\\n)\\s*-?\\s*(?:id:\\s*)?${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text)),
-      hasSurfcore: /\bsurfcore\b/.test(text),
+      hasConnector: /\bdsh-z-connector\b/.test(text),
     });
   }
   const healthy = profiles.filter((p) => p.missing.length === 0);

@@ -12,7 +12,7 @@ for (const text of ['#B站#', '#话题', '今天 #sl 了吗', 'sl', '']) {
 }
 
 const bridge = fs.readFileSync('src/bridge.js', 'utf8');
-const client = fs.readFileSync('plugins/surfcore/lib/client.js', 'utf8');
+const client = fs.readFileSync('plugins/dsh-z-connector/lib/client.js', 'utf8');
 assert.match(bridge, /ignoreSpamCommands/);
 assert.match(bridge, /isSpamCommandText\(plainContent\)/);
 assert.match(bridge, /ignore-command:/);

@@ -3,12 +3,12 @@
 //
 // 功能：
 //   1. 安装两套 agent preset：qq-chat、qq-chat-v2
-//      （DSH 0.1.7 机制：作为 surfcore bundle 的 patch 层插入
+//      （DSH 0.1.7 机制：作为 dsh-z-connector bundle 的 patch 层插入
 //        @deepseek-ai/dsh-agent-preset 行；~/.dsh/.agent-presets/ 目录已不再被读取）
 //   2. 在 DSH profile 的 cordis.patch.yml 中挂载三个 MCP server：
 //      mcp-snowluma / mcp-snowluma-host / mcp-web-search-safe
-//   3. 在 profile package.json 中只注册一个 bundle：surfcore
-//      （surfcore = QQ 设置 + B站养鱼 + 两个 chat preset，全部在一个 bundle 里）
+//   3. 在 profile package.json 中只注册一个 bundle：dsh-z-connector
+//      （dsh-z-connector = QQ 设置 + B站养鱼 + 两个 chat preset，全部在一个 bundle 里）
 //
 // 用法：
 //   node scripts/setup-dsh.mjs [profile]
@@ -139,10 +139,10 @@ function restoreProfileFile(file, backup) {
 // 0.1.7：注册表既不扫目录也不接受 preset 路径；preset 是一条普通 loader 行
 //        （@deepseek-ai/dsh-agent-preset，config.plugins 内联子行列表），
 //        由 bundle 的 patch 文件插入。因此这里做两件事：
-//          ① 把 surfcore bundle 注册进 profile（link: 依赖 + bundles + junction）；
+//          ① 把 dsh-z-connector bundle 注册进 profile（link: 依赖 + bundles + junction）；
 //          ② 从仓库权威源（dsh/agent-presets/<preset>/）重新生成 patch 文件。
 //        旧目录不再写入、也不删除（见 reportLegacyPresetDir）。
-const BUNDLE_NAMES = ['surfcore'];
+const BUNDLE_NAMES = ['dsh-z-connector'];
 const STALE_BUNDLES = ['qq-agent-presets'];
 
 /** 从仓库源重新生成 bundle 里的 patch 文件（人格正文/工具面改了就必须重跑）。 */
@@ -317,7 +317,7 @@ function ensureDirLink(linkPath, targetDir, label) {
  *   ~/.dsh/plugins/<name>  → 仓库目录（人工可读的"安装位"）
  *   <profile>/node_modules/<name> → ~/.dsh/plugins/<name>（Node 解析路径）
  * 第二层必须自己建：preset 子行按 profile 目录解析裸说明符
- * （surfcore/qq-tool-restrict.mjs），缺了它 preset 会整条挂载失败。
+ * （dsh-z-connector/qq-tool-restrict.mjs），缺了它 preset 会整条挂载失败。
  */
 function ensureBundle(name) {
   const repoDir = path.join(REPO_ROOT, 'plugins', name);
@@ -369,7 +369,7 @@ function patchProfilePackage(links) {
   }
   writeTextAtomic(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   log(`profile package.json ensured: ${pkgFile}`);
-  // 只删除指向旧 bundle 的 junction，不碰真实目录；旧 bundle 已并入 surfcore。
+  // 只删除指向旧 bundle 的 junction，不碰真实目录；旧 bundle 已并入 dsh-z-connector。
   for (const stale of STALE_BUNDLES) {
     for (const linkPath of [path.join(DSH_HOME, 'plugins', stale), path.join(profileDir, 'node_modules', stale)]) {
       try {
@@ -397,7 +397,7 @@ function ensureLocalModeFile() {
   log(`state/mode.json created with mode=reserved2 (fallback if DSH settings are not available)`);
 }
 
-// surfcore 以 link: 依赖注册进 profile package.json 后，DSH 首次启动
+// dsh-z-connector 以 link: 依赖注册进 profile package.json 后，DSH 首次启动
 // 需要先安装一次才能解析这些 bundle（否则 cold start 报 "cannot resolve profile bundle"）。
 // dsh CLI 可用时自动执行。
 function autoInstallProfileBundles() {
@@ -438,12 +438,12 @@ function verifyProfileAfterInstall(file, expected) {
   if (!actual) return `安装后读不到 ${file}（JSON 损坏）`;
   const lostBundles = expected.bundles.filter((name) => !actual.bundles.includes(name));
   const lostDependencies = expected.dependencies.filter((name) => !actual.dependencies.includes(name));
-  const expectedSurfcore = BUNDLE_NAMES.every((name) => actual.bundles.includes(name));
-  if (lostBundles.length || lostDependencies.length || !expectedSurfcore) {
+  const expectedConnector = BUNDLE_NAMES.every((name) => actual.bundles.includes(name));
+  if (lostBundles.length || lostDependencies.length || !expectedConnector) {
     return [
       lostBundles.length ? `丢失 bundles：${lostBundles.join(', ')}` : '',
       lostDependencies.length ? `丢失 dependencies：${lostDependencies.join(', ')}` : '',
-      expectedSurfcore ? '' : 'surfcore 没有留在 profile.bundles',
+      expectedConnector ? '' : 'dsh-z-connector 没有留在 profile.bundles',
     ].filter(Boolean).join('；');
   }
   return '';

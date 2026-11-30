@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-Z-Connector 控制台",
+    "description": "DSH-Z-Connector：面向 DeepSeek Harness 的独立开源多通道 Agent 通信与可插拔记忆（MPP v1.0）插件，统一管理 QQ、B站、桌宠、语音、多角色人格、身份对齐、Token 额度与后续扩展接口。"
+  }
+}

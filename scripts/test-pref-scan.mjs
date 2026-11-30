@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import { extractTerms, rankPreferenceCandidates, scanPreferences } from '../plugins/surfcore/tools/lib/pref-scan.mjs';
+import { extractTerms, rankPreferenceCandidates, scanPreferences } from '../plugins/dsh-z-connector/tools/lib/pref-scan.mjs';
 
 const keys = (terms) => terms.map((term) => term.key);
 const keywords = (list) => list.map((item) => item.keyword);
@@ -90,8 +90,8 @@ const keywords = (list) => list.map((item) => item.keyword);
 
 // ── 抓取目标：主人口令没登录时不能偷偷抓鱼的账号 ──────────────────────────
 {
-  const previous = process.env.SURFCORE_OWNER_CREDENTIALS;
-  process.env.SURFCORE_OWNER_CREDENTIALS = path.join(os.tmpdir(), `surfcore-no-owner-${Date.now()}.json`);
+  const previous = process.env.DSH_Z_CONNECTOR_OWNER_CREDENTIALS;
+  process.env.DSH_Z_CONNECTOR_OWNER_CREDENTIALS = path.join(os.tmpdir(), `dsh-z-connector-no-owner-${Date.now()}.json`);
   try {
     const result = await scanPreferences({ target: 'owner', sources: ['history'], limit: 5 });
     assert.equal(result.target, 'owner');
@@ -99,8 +99,8 @@ const keywords = (list) => list.map((item) => item.keyword);
     assert.equal(result.accounts.length, 0, '不能把鱼的账号当成主人');
     assert.ok(result.sources.some((item) => item.name === 'owner-credential' && item.ok === false));
   } finally {
-    if (previous === undefined) delete process.env.SURFCORE_OWNER_CREDENTIALS;
-    else process.env.SURFCORE_OWNER_CREDENTIALS = previous;
+    if (previous === undefined) delete process.env.DSH_Z_CONNECTOR_OWNER_CREDENTIALS;
+    else process.env.DSH_Z_CONNECTOR_OWNER_CREDENTIALS = previous;
   }
 }
 

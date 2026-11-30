@@ -23,5 +23,5 @@ roles/*.md.bak*
 .installed-meta.json
 
 # Embedding runtime local pid/log
-plugins/surfcore/runtime/service.pid
-plugins/surfcore/runtime/service.log
+plugins/dsh-z-connector/runtime/service.pid
+plugins/dsh-z-connector/runtime/service.log

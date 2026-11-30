@@ -19,14 +19,14 @@ test('核心包逻辑：manifest/校验/安装/卸载导出齐全', () => {
 });
 
 test('插件/API/UI：安装包路由、启动停止、云端配置、未安装态', () => {
-  const index = read('plugins/surfcore/lib/index.js');
+  const index = read('plugins/dsh-z-connector/lib/index.js');
   assert.match(index, /from '\.\/embedding-packs\.js'/);
   assert.match(index, /pathname === `\$\{API_PREFIX\}\/embedding-packs`/);
   assert.match(index, /startEmbeddingPackInstall/);
   assert.match(index, /startEmbeddingRuntime/);
   assert.match(index, /saveCloudPackConfig/);
   assert.match(index, /action === 'open-share'/);
-  const client = read('plugins/surfcore/lib/client.js');
+  const client = read('plugins/dsh-z-connector/lib/client.js');
   assert.match(client, /function EmbeddingPackPanel/);
   assert.match(client, /Embedding 功能（可选安装）/);
   assert.match(client, /获取网盘资源（语音、向量记忆模型）/);
@@ -49,20 +49,20 @@ test('插件/API/UI：安装包路由、启动停止、云端配置、未安装�
   assert.match(client, /bge-small-zh-v1.5\.zip/);
   assert.match(client, /browseNative\("file", `选择 \$\{file\}`, "embedding-pack"\)/);
   assert.match(index, /filterKey === 'embedding-pack'/);
-  const server = read('plugins/surfcore/lib/embedding-packs.js');
+  const server = read('plugins/dsh-z-connector/lib/embedding-packs.js');
   assert.match(server, /installPackFromDirectory/);
   assert.match(server, /startEmbeddingRuntime/);
   assert.match(server, /readCloudPackFile/);
-  assert.match(server, /SURFCORE_EMBED_API_KEY/);
+  assert.match(server, /DSH_Z_CONNECTOR_EMBED_API_KEY/);
 });
 
 test('运行时：Node 服务 + run.bat/stop.bat，不依赖 Python', () => {
-  const service = read('plugins/surfcore/runtime/embedding-service.mjs');
-  const server = read('plugins/surfcore/lib/embedding-packs.js');
+  const service = read('plugins/dsh-z-connector/runtime/embedding-service.mjs');
+  const server = read('plugins/dsh-z-connector/lib/embedding-packs.js');
   assert.match(service, /\/v1\/embeddings/);
   assert.match(service, /\/health/);
-  assert.match(service, /SURFCORE_EMBED_OLLAMA_URL/);
-  assert.match(service, /SURFCORE_EMBED_API_KEY/);
+  assert.match(service, /DSH_Z_CONNECTOR_EMBED_OLLAMA_URL/);
+  assert.match(service, /DSH_Z_CONNECTOR_EMBED_API_KEY/);
   assert.match(service, /writeDiscovery/);
   assert.match(service, /BUNDLED_OLLAMA/);
   assert.match(service, /ensureOllama/);
@@ -70,9 +70,9 @@ test('运行时：Node 服务 + run.bat/stop.bat，不依赖 Python', () => {
   assert.match(server, /registerModelWithBundledOllama/);
   assert.match(server, /ollamaTagFor/);
   assert.match(server, /'create', tag, '-f'/);
-  assert.doesNotMatch(service, /from ['"]surfcore_embedding|python(3)?\.exe|python -m/i);
-  assert.ok(fs.existsSync(path.join(root, 'plugins/surfcore/runtime/run.bat')));
-  assert.ok(fs.existsSync(path.join(root, 'plugins/surfcore/runtime/stop.bat')));
+  assert.doesNotMatch(service, /from ['"]dsh-z-connector_embedding|python(3)?\.exe|python -m/i);
+  assert.ok(fs.existsSync(path.join(root, 'plugins/dsh-z-connector/runtime/run.bat')));
+  assert.ok(fs.existsSync(path.join(root, 'plugins/dsh-z-connector/runtime/stop.bat')));
 });
 
 test('安装清单不包含 embedding-packs 权重/运行时', () => {

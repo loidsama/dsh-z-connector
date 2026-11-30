@@ -32,7 +32,7 @@ const personaText = readText(activePersonaFile());
 const persona = analyzePersona(personaText);
 const memoryPath = activeMemoryPaths().json;
 const memoryCard = readJson(memoryPath, { records: [] });
-const biliStateDir = activePlatformStateDir(path.join(dshHome, 'surfcore', 'bili'));
+const biliStateDir = activePlatformStateDir(path.join(dshHome, 'dsh-z-connector', 'bili'));
 const biliIndex = readJson(path.join(biliStateDir, 'bili-memory.json'), null)
   ?? readJson(path.join(root, 'state', 'bili-memory.json'), { entries: [] });
 const social = readJson(path.join(root, 'state', 'social-v2.json'), { conversations: {} });

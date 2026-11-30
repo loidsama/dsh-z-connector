@@ -14,7 +14,7 @@ import { localDayKey } from '../src/token-budget.js';
 const day = localDayKey();
 const now = Date.now();
 const files = {
-  'dsh/surfcore/token-budget.json': {
+  'dsh/dsh-z-connector/token-budget.json': {
     version: 1,
     updatedAt: now,
     limits: {
@@ -24,10 +24,10 @@ const files = {
       total: { cny: null, tokens: null },
     },
   },
-  'dsh/surfcore/token-usage-daily.json': {
+  'dsh/dsh-z-connector/token-usage-daily.json': {
     day,
     at: now,
-    source: 'surfcore-plugin',
+    source: 'dsh-z-connector-plugin',
     qq: { cost: 9, tokens: 9_000_000 },
     bili: { cost: 0, tokens: 0 },
     other: { cost: 0, tokens: 0 },
@@ -58,8 +58,8 @@ const writeJson = (rel, value) => {
   fs.writeFileSync(target, JSON.stringify(value));
 };
 
-const dailyPath = 'dsh/surfcore/token-usage-daily.json';
-const budgetPath = 'dsh/surfcore/token-budget.json';
+const dailyPath = 'dsh/dsh-z-connector/token-usage-daily.json';
+const budgetPath = 'dsh/dsh-z-connector/token-budget.json';
 
 try {
   // 1. QQ 今日 ¥9 / ¥8 → 拦
@@ -77,7 +77,7 @@ try {
 
   // 2. 80% 不拦（¥6.4 / ¥8 = 80%）
   writeJson(dailyPath, {
-    day, at: now, source: 'surfcore-plugin',
+    day, at: now, source: 'dsh-z-connector-plugin',
     qq: { cost: 6.4, tokens: 640_000 },
     bili: { cost: 0, tokens: 0 },
     other: { cost: 0, tokens: 0 },
@@ -88,7 +88,7 @@ try {
 
   // 3. 总额度：QQ ¥1 + B站 ¥5，总额上限 ¥5 → 拦；B站 的花费必须被 QQ 侧看见
   writeJson(dailyPath, {
-    day, at: now, source: 'surfcore-plugin',
+    day, at: now, source: 'dsh-z-connector-plugin',
     qq: { cost: 1, tokens: 100_000 },
     bili: { cost: 5, tokens: 500_000 },
     other: { cost: 0, tokens: 0 },
@@ -125,7 +125,7 @@ try {
 
   // 5. 黑话学习：其他 ¥2 / ¥1 → 拦；总额到顶也拦
   writeJson(dailyPath, {
-    day, at: now, source: 'surfcore-plugin',
+    day, at: now, source: 'dsh-z-connector-plugin',
     qq: { cost: 0, tokens: 0 },
     bili: { cost: 0, tokens: 0 },
     other: { cost: 2, tokens: 200_000 },
@@ -155,7 +155,7 @@ try {
 
   // 6. 快照过期：不能把插件没写文件当成 0 花费；回落 bridge-ledger（这里没有采样 → 0，不拦）
   writeJson(dailyPath, {
-    day, at: now - 20 * 60 * 1000, source: 'surfcore-plugin',
+    day, at: now - 20 * 60 * 1000, source: 'dsh-z-connector-plugin',
     qq: { cost: 9, tokens: 9_000_000 },
     bili: { cost: 0, tokens: 0 },
     other: { cost: 0, tokens: 0 },

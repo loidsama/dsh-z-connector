@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root = path.resolve('.');
 const identity = fs.readFileSync(path.join(root, 'src/admin-identity.js'), 'utf8');
-const client = fs.readFileSync(path.join(root, 'plugins/surfcore/lib/client.js'), 'utf8');
-const index = fs.readFileSync(path.join(root, 'plugins/surfcore/lib/index.js'), 'utf8');
-const store = fs.readFileSync(path.join(root, 'plugins/surfcore/lib/store.js'), 'utf8');
+const client = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/lib/client.js'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/lib/index.js'), 'utf8');
+const store = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/lib/store.js'), 'utf8');
 
 assert.ok(identity.includes('gentle: source.gentle === true'), '缺省必须是关闭，只有显式 true 才开');
 assert.ok(identity.includes('if (!a.gentle) return \'\';'), '关闭后连管理员提示块也不注入');

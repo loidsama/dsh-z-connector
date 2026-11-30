@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createOutbox } from '../src/outbox.js';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-outbox-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-outbox-'));
 const file = path.join(dir, 'outbox.json');
 try {
   let fail = true;

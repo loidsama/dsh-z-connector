@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 const source = fs.readFileSync(path.resolve('dsh/agent-presets/qq-chat-v2/agent.cordis.yml'), 'utf8');
-const patch = fs.readFileSync(path.resolve('plugins/surfcore/presets/qq-chat-v2.patch.yml'), 'utf8');
+const patch = fs.readFileSync(path.resolve('plugins/dsh-z-connector/presets/qq-chat-v2.patch.yml'), 'utf8');
 const bridge = fs.readFileSync(path.resolve('src/bridge.js'), 'utf8');
 for (const [name, text] of [['source', source], ['patch', patch]]) {
   assert.ok(!/默认没开|默认是关闭/.test(text), `${name} 不能写死“语音默认关闭”`);

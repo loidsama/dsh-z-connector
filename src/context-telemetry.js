@@ -9,7 +9,7 @@
  *
  * 两个进程共用本模块，但各写各的文件：
  *   · bridge：state/context-telemetry-bridge.jsonl（唤醒 + prompt 字符数）
- *   · plugin：~/.dsh/surfcore/context-telemetry-plugin.jsonl（所有会话的模型/工具事件）
+ *   · plugin：~/.dsh/dsh-z-connector/context-telemetry-plugin.jsonl（所有会话的模型/工具事件）
  *
  * 行格式版本固定为 `v:1`；后续加字段只能追加，不能改旧字段含义。
  */

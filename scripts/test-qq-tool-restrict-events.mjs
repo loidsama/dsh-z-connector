@@ -1,6 +1,6 @@
 // QQ scoped 工具限制：晚注册的全局危险工具也要补装 Schema 限制。
 import assert from 'node:assert/strict';
-import { apply } from '../plugins/surfcore/qq-tool-restrict.mjs';
+import { apply } from '../plugins/dsh-z-connector/qq-tool-restrict.mjs';
 
 const available = new Set(['bash']);
 const installed = new Map();

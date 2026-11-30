@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-persona-layer-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-persona-layer-'));
 const dshHome = path.join(root, 'dsh');
-const charDir = path.join(dshHome, 'surfcore', 'characters', 'char-test');
+const charDir = path.join(dshHome, 'dsh-z-connector', 'characters', 'char-test');
 fs.mkdirSync(charDir, { recursive: true });
 fs.writeFileSync(path.join(charDir, 'character.json'), JSON.stringify({ version: 1, id: 'char-test', name: '测试' }));
 fs.writeFileSync(path.join(charDir, 'persona.md'), 'CORE_MARK\n');
@@ -14,7 +14,7 @@ fs.writeFileSync(path.join(charDir, 'persona.tone.md'), 'TONE_MARK\n');
 fs.writeFileSync(path.join(charDir, 'persona.daily.md'), 'DAILY_MARK\n');
 fs.mkdirSync(path.join(charDir, 'persona.scenes'), { recursive: true });
 fs.writeFileSync(path.join(charDir, 'persona.scenes', 'qq-group.md'), 'SCENE_MARK\n');
-fs.writeFileSync(path.join(dshHome, 'surfcore', 'characters', 'current.json'), JSON.stringify({
+fs.writeFileSync(path.join(dshHome, 'dsh-z-connector', 'characters', 'current.json'), JSON.stringify({
   version: 1, id: 'char-test', name: '测试', epoch: 1, switchedAt: new Date().toISOString(),
 }));
 process.env.DSH_HOME = dshHome;

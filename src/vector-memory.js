@@ -41,7 +41,7 @@ export const DEFAULT_VECTOR_MEMORY_CONFIG = Object.freeze({
   packShareDir: 'embedding',
   /** 空 = 自动读发现文件；设置后直接走该 URL（例如 http://127.0.0.1:18765）。 */
   serviceUrl: '',
-  /** 空 = %USERPROFILE%/.dsh/surfcore/embedding-service.json。 */
+  /** 空 = %USERPROFILE%/.dsh/dsh-z-connector/embedding-service.json。 */
   discoveryFile: '',
   /** serviceUrl 直连时可选的 Bearer token；发现文件模式不需要。 */
   token: '',
@@ -185,7 +185,7 @@ export function vectorIndexPaths(paths, modelSpace = '') {
 
 export function defaultDiscoveryFile() {
   const home = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
-  return path.join(home, 'surfcore', 'embedding-service.json');
+  return path.join(home, 'dsh-z-connector', 'embedding-service.json');
 }
 
 export function recordTextHash(text) {

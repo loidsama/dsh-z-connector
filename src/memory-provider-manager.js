@@ -111,7 +111,7 @@ function copyDirectoryRecursive(srcDir, destDir) {
 export class MemoryProviderManager {
   /**
    * @param {object} options
-   * @param {string} options.stateDir            管理状态根目录（如 ~/.dsh/surfcore）
+   * @param {string} options.stateDir            管理状态根目录（如 ~/.dsh/dsh-z-connector）
    * @param {string} [options.providersDir]      第三方本地 Provider 安装目录
    * @param {string} [options.dataRootDir]       各 Provider 数据沙箱根目录
    * @param {string} [options.backupDir]         安全归档备份目录

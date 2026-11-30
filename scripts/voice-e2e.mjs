@@ -1,4 +1,4 @@
-// 端到端体检：voxd（HTTP）→ 本地 wav → surfcore 的发送前检查。
+// 端到端体检：voxd（HTTP）→ 本地 wav → dsh-z-connector 的发送前检查。
 // 不发任何 QQ 消息；voxd 没起来时打印 SKIP 并正常退出（可放进日常自检）。
 //
 //   node scripts/voice-e2e.mjs [--base-url http://127.0.0.1:8765] [--voice huayan] [--rounds 3]

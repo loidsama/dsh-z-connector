@@ -13,13 +13,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-platform-start-'));
-const stateDir = path.join(tmp, 'surfcore');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-platform-start-'));
+const stateDir = path.join(tmp, 'dsh-z-connector');
 const unifiedFile = path.join(stateDir, 'config.json');
 process.env.DSH_HOME = tmp;
 process.env.USERPROFILE = tmp;
 
-const store = await import('../plugins/surfcore/lib/store.js');
+const store = await import('../plugins/dsh-z-connector/lib/store.js');
 const writeUnified = (value) => {
   fs.mkdirSync(stateDir, { recursive: true });
   fs.writeFileSync(unifiedFile, `${JSON.stringify(value, null, 2)}\n`, 'utf8');

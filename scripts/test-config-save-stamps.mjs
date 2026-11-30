@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileStamp, isStale } from '../src/config-stamps.js';
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-stamps-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-stamps-'));
 try {
   const file = path.join(tmp, 'config.json');
   fs.writeFileSync(file, '{"a":1}');
@@ -18,8 +18,8 @@ try {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-const index = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
-const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+const index = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
+const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
 assert.ok(index.includes('result.stamps = {'), 'POST /config 成功响应必须返回新 stamps');
 assert.ok(index.includes('result.notes =') || index.includes('notes: []'), '例行提示用 notes，不混进 warnings');
 assert.ok(client.includes('setConfigStamps(r.stamps)'), '保存成功后前端必须同步 stamps');

@@ -2,7 +2,7 @@
 /**
  * 自动判断"当前 DSH 用的是哪个 profile"。
  *
- * 为什么需要：`setup-dsh.mjs` 装错 profile = 重启后设置里根本看不到 SurfCore。
+ * 为什么需要：`setup-dsh.mjs` 装错 profile = 重启后设置里根本看不到 DSH-Z-Connector。
  * 用户不该知道 profile 是什么，所以这里按可信度从高到低自己查：
  *
  *   1. 显式传入（调用方给）

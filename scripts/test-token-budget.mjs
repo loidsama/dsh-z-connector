@@ -112,7 +112,7 @@ check(localDayStart(now) === new Date('2026-10-23T00:00:00+08:00').getTime(), '�
 check(localDayStart(now) < now, '0 点在当前时刻之前');
 
 // ── 6. 文件读写 / 只提醒一次 / 跨天重置 ─────────────────────────────────
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-token-budget-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-token-budget-'));
 try {
   // 额度文件不存在：回默认 QQ ¥8
   check(readBudget(dir).qq.cny === 8, '文件不存在时回落默认 QQ ¥8');
@@ -171,7 +171,7 @@ try {
   check(SCOPES.length === 4 && DEFAULT_LIMITS.qq.cny === 8, '导出常量稳定');
 
   // 接线：宿主路由 / 插件服务 / 桥接 endpoint 三处必须都在，否则「额度页能改但不生效」
-  const host = fs.readFileSync(path.join(import.meta.dirname, '..', 'plugins', 'surfcore', 'lib', 'index.js'), 'utf8');
+  const host = fs.readFileSync(path.join(import.meta.dirname, '..', 'plugins', 'dsh-z-connector', 'lib', 'index.js'), 'utf8');
   const bridge = fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'bridge.js'), 'utf8');
   check(host.includes('createTokenBudgetService'), '宿主已创建 token 额度服务');
   check(host.includes('/token-budget'), '宿主已注册 /token-budget 路由');

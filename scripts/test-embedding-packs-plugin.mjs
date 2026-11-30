@@ -6,12 +6,12 @@ import path from 'node:path';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'embedding-pack-plugin-'));
 const dsh = path.join(temp, 'dsh');
-const stateDir = path.join(dsh, 'surfcore');
+const stateDir = path.join(dsh, 'dsh-z-connector');
 fs.mkdirSync(stateDir, { recursive: true });
 process.env.DSH_HOME = dsh;
 
 const core = await import('../src/embedding-packs.js');
-const packs = await import('../plugins/surfcore/lib/embedding-packs.js?test=plugin');
+const packs = await import('../plugins/dsh-z-connector/lib/embedding-packs.js?test=plugin');
 
 async function makeSource(id, kind, { files = true } = {}) {
   const dir = path.join(temp, 'sources', id);

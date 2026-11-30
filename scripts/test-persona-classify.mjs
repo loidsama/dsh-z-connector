@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createPersonaClassifier } from '../plugins/surfcore/lib/persona-classify.js';
+import { createPersonaClassifier } from '../plugins/dsh-z-connector/lib/persona-classify.js';
 
 const off = createPersonaClassifier({ ctx: { get: () => null } });
 assert.equal(off.available(), false);
@@ -45,8 +45,8 @@ assert.equal(calls, 2, '第一次不是 JSON 必须重试一次');
 assert.equal(retried.core, '核心2');
 assert.equal(retried.tone, '语气2');
 
-const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
-const index = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
+const index = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
 assert.ok(index.includes('withDailyIdentity') && index.includes('drafts.daily = withDailyIdentity'), '拆分/日常保存必须把身份写进日常');
 const classifyAt = index.indexOf('async function handlePersonaClassify');
 const classifySection = classifyAt >= 0 ? index.slice(classifyAt, classifyAt + 1800) : '';

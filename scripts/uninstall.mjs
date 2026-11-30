@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * 卸载 SurfCore（可重复、可回滚、默认只演练不改）。
+ * 卸载 DSH-Z-Connector（可重复、可回滚、默认只演练不改）。
  *
  *   node scripts/uninstall.mjs                 # 演练：只列出会删什么
- *   node scripts/uninstall.mjs --yes           # 真删（保留 ~/.dsh/surfcore 里的配置/记忆）
+ *   node scripts/uninstall.mjs --yes           # 真删（保留 ~/.dsh/dsh-z-connector 里的配置/记忆）
  *   node scripts/uninstall.mjs --yes --purge-state   # 连配置/记忆一起删（"全新用户"用这个）
  *   node scripts/uninstall.mjs --yes --profile desktop
  *
  * 做的事：
- *   1. profile package.json：移除 dependencies.surfcore 与 dsh.profile.bundles 里的 surfcore
+ *   1. profile package.json：移除 dependencies['dsh-z-connector'] 与 dsh.profile.bundles 里的 dsh-z-connector
  *   2. cordis.patch.yml：删掉 setup-dsh 维护的那段 MCP 区块
- *   3. 删 junction：~/.dsh/plugins/surfcore 与 profiles/<p>/node_modules/surfcore
- *   4. --purge-state 时删 ~/.dsh/surfcore（配置、记忆卡、日志）
+ *   3. 删 junction：~/.dsh/plugins/dsh-z-connector 与 profiles/<p>/node_modules/dsh-z-connector
+ *   4. --purge-state 时删 ~/.dsh/dsh-z-connector（配置、记忆卡、日志）
  *
  * 不动：仓库目录本身（自己删）、你的 QQ/B站 账号、SnowLuma。
  */
@@ -40,11 +40,11 @@ function readJson(file, fallback) {
 const profilePkgFile = path.join(PROFILE_DIR, 'package.json');
 const pkg = readJson(profilePkgFile, null);
 if (pkg) {
-  const hasDep = Boolean(pkg.dependencies?.surfcore);
+  const hasDep = Boolean(pkg.dependencies?.['dsh-z-connector']);
   const bundles = Array.isArray(pkg.dsh?.profile?.bundles) ? pkg.dsh.profile.bundles : [];
-  const hasBundle = bundles.includes('surfcore');
+  const hasBundle = bundles.includes('dsh-z-connector');
   if (hasDep || hasBundle) {
-    note(`profile 包清单（dependencies.surfcore=${hasDep} / bundles 含 surfcore=${hasBundle}）`, profilePkgFile);
+    note(`profile 包清单（dependencies['dsh-z-connector']=${hasDep} / bundles 含 dsh-z-connector=${hasBundle}）`, profilePkgFile);
   }
 }
 
@@ -56,18 +56,18 @@ const hasPatchBlock = /# === qq-bridge MCP BEGIN ===/.test(patchText);
 if (hasPatchBlock) note('cordis.patch.yml 里由 setup-dsh 维护的 MCP 区块', patchFile);
 
 // 3) 链接
-const linkPlugin = path.join(DSH_HOME, 'plugins', 'surfcore');
-const linkProfile = path.join(PROFILE_DIR, 'node_modules', 'surfcore');
+const linkPlugin = path.join(DSH_HOME, 'plugins', 'dsh-z-connector');
+const linkProfile = path.join(PROFILE_DIR, 'node_modules', 'dsh-z-connector');
 for (const p of [linkPlugin, linkProfile]) {
   try { if (fs.existsSync(p) || fs.lstatSync(p)) note('目录链接（junction）', p); } catch {}
 }
 
 // 4) 状态
-const stateDir = path.join(DSH_HOME, 'surfcore');
+const stateDir = path.join(DSH_HOME, 'dsh-z-connector');
 const stateExists = fs.existsSync(stateDir);
 if (stateExists && PURGE_STATE) note('配置与记忆（--purge-state）', stateDir);
 
-console.log('SurfCore 卸载计划');
+console.log('DSH-Z-Connector 卸载计划');
 console.log(`  DSH_HOME : ${DSH_HOME}`);
 console.log(`  profile  : ${PROFILE}${PROFILE_ARG ? '（指定）' : '（自动判断）'}`);
 console.log('');
@@ -90,9 +90,9 @@ const done = [];
 
 if (pkg) {
   const next = JSON.parse(JSON.stringify(pkg));
-  if (next.dependencies?.surfcore) delete next.dependencies.surfcore;
+  if (next.dependencies?.['dsh-z-connector']) delete next.dependencies['dsh-z-connector'];
   if (Array.isArray(next.dsh?.profile?.bundles)) {
-    next.dsh.profile.bundles = next.dsh.profile.bundles.filter((x) => x !== 'surfcore');
+    next.dsh.profile.bundles = next.dsh.profile.bundles.filter((x) => x !== 'dsh-z-connector');
   }
   if (JSON.stringify(next) !== JSON.stringify(pkg)) {
     fs.writeFileSync(profilePkgFile, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
@@ -131,5 +131,5 @@ if (PURGE_STATE && stateExists) {
 
 console.log('\n卸载完成：');
 for (const d of done) console.log(`  ✓ ${d}`);
-console.log('\n下一步：完全退出 DSH 再打开，设置里应该看不到 SurfCore 了。');
+console.log('\n下一步：完全退出 DSH 再打开，设置里应该看不到 DSH-Z-Connector 了。');
 console.log('仓库目录仍在：想彻底干净就手动删掉它（它不在 DSH 里）。');

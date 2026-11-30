@@ -2,7 +2,7 @@
 //
 // 边界：
 //   · 只读 B 站公开数据（自己的空间动态、视频公开信息），不评论、不点赞、不发私信。
-//   · 凭据只从 ~/.dsh/surfcore/bili/credentials.json 读取，不写日志、不回显。
+//   · 凭据只从 ~/.dsh/dsh-z-connector/bili/credentials.json 读取，不写日志、不回显。
 //   · 私信相关文件（dm-*.json / 私信正文）**一律不读**；本模块没有私信接口。
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,9 +14,9 @@ export function resolveBiliPaths(home = os.homedir()) {
   return {
     home,
     dsh: path.join(home, '.dsh'),
-    bili: path.join(home, '.dsh', 'surfcore', 'bili'),
-    config: path.join(home, '.dsh', 'surfcore', 'bili.config.json'),
-    credentials: path.join(home, '.dsh', 'surfcore', 'bili', 'credentials.json'),
+    bili: path.join(home, '.dsh', 'dsh-z-connector', 'bili'),
+    config: path.join(home, '.dsh', 'dsh-z-connector', 'bili.config.json'),
+    credentials: path.join(home, '.dsh', 'dsh-z-connector', 'bili', 'credentials.json'),
   };
 }
 

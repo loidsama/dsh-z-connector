@@ -48,7 +48,7 @@ fs.writeFileSync(path.join(tmpHome, 'profiles', 'web', 'package.json'), JSON.str
 
 // 用指向本仓库插件的 junction 冒充上一轮已安装的插件链接（与真实安装形态一致），
 // 这样脚本会走「已存在且指向本仓库 → 跳过」的正常分支。
-fs.symlinkSync(path.join(ROOT, 'plugins', 'surfcore'), path.join(tmpHome, 'plugins', 'surfcore'), 'junction');
+fs.symlinkSync(path.join(ROOT, 'plugins', 'dsh-z-connector'), path.join(tmpHome, 'plugins', 'dsh-z-connector'), 'junction');
 
 function runSetup(label) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'setup-dsh.mjs'), 'web'], {
@@ -106,21 +106,21 @@ if (doc) {
   console.log(`   解析出的 MCP id: ${ids.join(', ')}`);
 }
 
-// 断言 5：profile package.json 含唯一 bundle（surfcore），且未破坏其他 bundle
+// 断言 5：profile package.json 含唯一 bundle（dsh-z-connector），且未破坏其他 bundle
 const pkg = JSON.parse(fs.readFileSync(path.join(tmpHome, 'profiles', 'web', 'package.json'), 'utf8'));
 const bundles = pkg.dsh.profile.bundles;
-const okBundle = bundles.includes('surfcore') && !bundles.includes('qq-agent-presets') && bundles.includes('dsh-approval-toast');
+const okBundle = bundles.includes('dsh-z-connector') && !bundles.includes('qq-agent-presets') && bundles.includes('dsh-approval-toast');
 console.log(`${okBundle ? '✅' : '❌'} profile bundles 正确: ${bundles.join(', ')}`);
 if (!okBundle) failed += 1;
-const depOk = String(pkg.dependencies['surfcore'] ?? '').startsWith('link:')
+const depOk = String(pkg.dependencies['dsh-z-connector'] ?? '').startsWith('link:')
   && pkg.dependencies['qq-agent-presets'] === undefined;
 console.log(`${depOk ? '✅' : '❌'} link: 依赖已登记（preset 子行的裸说明符靠它解析）`);
 if (!depOk) failed += 1;
 
-// 断言 6：DSH 0.1.7 机制 —— preset 由 surfcore bundle 的 patch 层装配，
+// 断言 6：DSH 0.1.7 机制 —— preset 由 dsh-z-connector bundle 的 patch 层装配，
 // 旧目录 ~/.dsh/.agent-presets 不再写入（也不删除用户数据）。
 for (const p of ['qq-chat', 'qq-chat-v2']) {
-  const patchFile = path.join(ROOT, 'plugins', 'surfcore', 'presets', `${p}.patch.yml`);
+  const patchFile = path.join(ROOT, 'plugins', 'dsh-z-connector', 'presets', `${p}.patch.yml`);
   const text = fs.existsSync(patchFile) ? fs.readFileSync(patchFile, 'utf8') : '';
   const ok = text.includes('@deepseek-ai/dsh-agent-preset') && new RegExp(`^\\s+id: ${p}$`, 'm').test(text);
   console.log(`${ok ? '✅' : '❌'} preset ${p} 的 patch 层就绪（含 @deepseek-ai/dsh-agent-preset 行 + config.id）`);

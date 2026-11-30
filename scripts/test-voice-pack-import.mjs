@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createVoicePacks } from '../src/voice-packs.js';
 
-const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'surfcore-import-'));
+const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-z-connector-import-'));
 const packsDir = path.join(tmp, 'packs');
 await fs.mkdir(packsDir, { recursive: true });
 
@@ -55,7 +55,7 @@ async function makePack(id, { manifest = true, config } = {}) {
   }
   if (manifest) {
     const m = {
-      kind: 'surfcore-voice-offline',
+      kind: 'dsh-z-connector-voice-offline',
       pack: id,
       version: '1.0.0',
       voice: { id: isLocal ? 'loli12-gsv' : 'age12-cloud' },

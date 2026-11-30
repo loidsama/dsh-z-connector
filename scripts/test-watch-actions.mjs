@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   attachWatchActions, classifyComment, enrichWatchHistory, readWatchActions, summarizeWatchActions,
-} from '../plugins/surfcore/tools/lib/watch-actions.mjs';
+} from '../plugins/dsh-z-connector/tools/lib/watch-actions.mjs';
 
 const at = (iso) => new Date(iso).toISOString();
 const comment = (over = {}) => ({
@@ -29,7 +29,7 @@ const comment = (over = {}) => ({
 }
 
 // ── 读动作：quota + 收藏 + 动态，去重、按时间升序 ─────────────────────────
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-actions-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-actions-'));
 const quotaFile = path.join(dir, 'quota.json');
 const favoritesFile = path.join(dir, 'favorites.json');
 const memoryFile = path.join(dir, 'bili-memory.json');

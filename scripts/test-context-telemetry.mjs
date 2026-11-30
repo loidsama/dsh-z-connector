@@ -8,7 +8,7 @@ import { summarize } from './context-telemetry-report.mjs';
 import fsRoot from 'node:fs';
 import pathRoot from 'node:path';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-telemetry-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-telemetry-'));
 const file = path.join(dir, 'telemetry.jsonl');
 const telemetry = createContextTelemetry({ file, source: 'plugin', now: () => 1700000000000 });
 
@@ -75,7 +75,7 @@ const bad = createContextTelemetry({ file: path.join(dir, 'no-such-dir', 'x.json
 try { bad.wake({ wakeId: 'x' }); } catch (error) { assert.fail(`遥测写入不能抛：${error.message}`); }
 
 // 接线：插件必须观察所有 session/event；bridge 必须在投递 wake 时记录 prompt。
-const pluginSource = fsRoot.readFileSync(pathRoot.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+const pluginSource = fsRoot.readFileSync(pathRoot.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
 const bridgeSource = fsRoot.readFileSync(pathRoot.resolve('src/bridge.js'), 'utf8');
 assert.ok(pluginSource.includes('createContextTelemetry'), '插件没有创建遥测器');
 assert.ok(pluginSource.includes('contextTelemetry.ingestEvent'), '插件没有观察 session/event');

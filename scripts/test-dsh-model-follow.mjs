@@ -76,7 +76,7 @@ test('writesGlobalDefault：跟随成功且值相同就是 false', () => {
 test('接线：bridge 跟随、控制台和设置页都有开关', () => {
   const bridge = fs.readFileSync(path.join(ROOT, 'src/bridge.js'), 'utf8');
   const consoleHtml = fs.readFileSync(path.join(ROOT, 'public/console.html'), 'utf8');
-  const client = fs.readFileSync(path.join(ROOT, 'plugins/surfcore/lib/client.js'), 'utf8');
+  const client = fs.readFileSync(path.join(ROOT, 'plugins/dsh-z-connector/lib/client.js'), 'utf8');
   assert.match(bridge, /from '\.\/dsh-model-follow\.js'/);
   assert.match(bridge, /const followDefault = followsDefaultModel\(\);/);
   assert.match(bridge, /const followed = followDefault \? await resolveDefaultModel\(\) : null;/);

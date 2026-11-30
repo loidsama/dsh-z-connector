@@ -47,10 +47,10 @@ for (const [msg, code, stage] of cases) {
   ok(bridge.includes('/api/voice/tts-check'), '桥接提供语音自检端点');
   ok(/pickFallbackRoute\(/.test(bridge), '桥接调用换路策略');
 
-  const host = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+  const host = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
   ok(/voice\/tts-check/.test(host), '插件代理自检接口');
 
-  const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+  const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
   ok(client.includes('语音自检'), '语音页有自检卡片');
   ok(/api\("\/voice\/tts-check"/.test(client), '前端调用自检接口');
   ok(client.includes('stageRow'), '前端按阶段渲染结果');

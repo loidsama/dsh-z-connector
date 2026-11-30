@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { findNodeExe, isNodeExe } from '../src/node-path.js';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-node-path-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-node-path-'));
 try {
   const install = path.join(root, 'install');
   const exe = path.join(install, 'DeepSeek Harness.exe');
@@ -52,7 +52,7 @@ try {
   );
 
   const setup = fs.readFileSync('scripts/setup-dsh.mjs', 'utf8');
-  const scheduler = fs.readFileSync('plugins/surfcore/lib/scheduler.js', 'utf8');
+  const scheduler = fs.readFileSync('plugins/dsh-z-connector/lib/scheduler.js', 'utf8');
   assert.ok(setup.includes('findNodeExe') && setup.includes('NODE_EXE'), 'setup 的 MCP command 必须用真 node');
   assert.ok(scheduler.includes('findNodeExe') && !scheduler.includes('function findNode()'), 'scheduler 必须复用统一解析');
 } finally {

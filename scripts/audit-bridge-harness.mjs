@@ -281,15 +281,15 @@ export async function bridgeHarness({ config = {}, savedState, files = {}, globa
     ...sessionRollover,
     ...wakeBatch,
     ...wakeFilter,
-    // 角色系统在 fixture 里等价于「没有角色」：当前角色 null，记忆卡指向 temp/dsh/surfcore/memory。
+    // 角色系统在 fixture 里等价于「没有角色」：当前角色 null，记忆卡指向 temp/dsh/dsh-z-connector/memory。
     // 不能直接用真实 character-store 的 DSH_HOME（它在主进程 import 时已固定）。
     readCurrentCharacter: () => null,
     activePersonaFile: () => '',
     readPersonaLayerText: () => '',
-    activeBiliDir: () => path.join(temp, 'dsh', 'surfcore', 'bili'),
+    activeBiliDir: () => path.join(temp, 'dsh', 'dsh-z-connector', 'bili'),
     activePlatformStateDir: (legacyDir) => legacyDir,
     activeMemoryPaths: () => {
-      const dir = path.join(temp, 'dsh', 'surfcore', 'memory');
+      const dir = path.join(temp, 'dsh', 'dsh-z-connector', 'memory');
       return {
         dir,
         json: path.join(dir, 'memory-card.json'),

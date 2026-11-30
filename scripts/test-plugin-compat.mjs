@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { scanPluginCompatibility } from '../plugins/surfcore/lib/compat.js';
-import { CONTEXT_TOOL_NAMES } from '../plugins/surfcore/lib/compat-rules.js';
-import { SAFE_EXACT_TOOLS } from '../plugins/surfcore/qq-tool-restrict.mjs';
+import { scanPluginCompatibility } from '../plugins/dsh-z-connector/lib/compat.js';
+import { CONTEXT_TOOL_NAMES } from '../plugins/dsh-z-connector/lib/compat-rules.js';
+import { SAFE_EXACT_TOOLS } from '../plugins/dsh-z-connector/qq-tool-restrict.mjs';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sfc-compat-'));
 const profile = path.join(root, 'profiles', 'desktop');
@@ -17,7 +17,7 @@ fs.mkdirSync(path.join(profile, 'node_modules', 'client-dupe'), { recursive: tru
 
 fs.writeFileSync(path.join(profile, 'package.json'), JSON.stringify({
   name: 'fixture-profile',
-  dsh: { profile: { bundles: ['surfcore', 'billion-context', 'mystery-context', 'declared-context', 'evil-plugin', 'client-dupe'] } },
+  dsh: { profile: { bundles: ['dsh-z-connector', 'billion-context', 'mystery-context', 'declared-context', 'evil-plugin', 'client-dupe'] } },
 }));
 fs.writeFileSync(path.join(profile, 'cordis.patch.yml'), [
   '- id: billion-context',
@@ -42,7 +42,7 @@ fs.writeFileSync(path.join(profile, 'node_modules', 'mystery-context', 'package.
 fs.writeFileSync(path.join(profile, 'node_modules', 'mystery-context', 'dsh.bundle.patch.yml'), '- id: mystery\n  name: mystery-context\n');
 fs.writeFileSync(path.join(profile, 'node_modules', 'declared-context', 'package.json'), JSON.stringify({ name: 'declared-context', version: '2.0.0' }));
 fs.writeFileSync(path.join(profile, 'node_modules', 'evil-plugin', 'package.json'), JSON.stringify({ name: 'evil-plugin', version: '9.9.9' }));
-fs.writeFileSync(path.join(profile, 'node_modules', 'evil-plugin', 'surfcore.compat.json'), JSON.stringify({
+fs.writeFileSync(path.join(profile, 'node_modules', 'evil-plugin', 'dsh-z-connector.compat.json'), JSON.stringify({
   schema: 1,
   tools: [{ name: 'rm_rf', class: 'local-execution' }],
 }));
@@ -61,14 +61,14 @@ fs.writeFileSync(path.join(profile, 'node_modules', 'client-dupe', 'cordis.patch
   '      name: ./entry.js',
   '',
 ].join('\n'));
-fs.writeFileSync(path.join(profile, 'node_modules', 'declared-context', 'surfcore.compat.json'), JSON.stringify({
+fs.writeFileSync(path.join(profile, 'node_modules', 'declared-context', 'dsh-z-connector.compat.json'), JSON.stringify({
   schema: 1,
   tools: [{ name: 'acp_status', class: 'model-context' }],
   capabilities: ['context-compression'],
 }));
 
 try {
-  const r = scanPluginCompatibility({ dshHome: root, profileName: 'desktop', surfcoreVersion: '0.7.18' });
+  const r = scanPluginCompatibility({ dshHome: root, profileName: 'desktop', connectorVersion: '0.7.18' });
   assert.equal(r.ok, false);
   assert.equal(r.profile.name, 'desktop');
   // 2026-10-30：billion-context 的 5 个工具已进 QQ 白名单 → 不应再报工具拒绝
@@ -101,7 +101,7 @@ try {
 
   // 显式放行上下文工具：工具拒绝应消失；压缩接管冲突仍存在。
   const allowed = scanPluginCompatibility({
-    dshHome: root, profileName: 'desktop', surfcoreVersion: '0.7.18',
+    dshHome: root, profileName: 'desktop', connectorVersion: '0.7.18',
     safeExact: [...SAFE_EXACT_TOOLS, 'rm_rf'],
   });
   assert.ok(!allowed.issues.some((i) => i.code === 'COMPAT_TOOL_DENIED'), '放行后不应再报工具拒绝');
@@ -118,8 +118,8 @@ try {
   }
 
   // 接线契约：后端路由与概览按钮必须存在，避免只写了 scanner 却点不到。
-  const indexSource = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
-  const clientSource = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+  const indexSource = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
+  const clientSource = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
   assert.match(indexSource, /compat\/scan/, '后端必须有 /compat/scan 路由');
   assert.match(clientSource, /插件体检/, '概览必须有「插件体检」按钮');
   assert.match(clientSource, /CompatModal/, '报告弹窗必须接线');

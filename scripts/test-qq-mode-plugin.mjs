@@ -1,6 +1,6 @@
-// surfcore 插件的 qq-mode 命名空间登记期静态检验。
+// dsh-z-connector 插件的 qq-mode 命名空间登记期静态检验。
 //
-// 合体后 qq-mode 由 `plugins/surfcore/lib/qq-mode.js` 提供（不再是旧
+// 合体后 qq-mode 由 `plugins/dsh-z-connector/lib/qq-mode.js` 提供（不再是旧
 // qq-mode-console 包）。钉住的东西不变：① entry id = qq-mode；② 导出 Config；
 // ③ 至少一个 volatile 字段；④ 不调用 0.2.0 已删除的 ctx.settings.register()。
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { unwrapSchemaValue } from '../src/schema-values.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PLUGIN_DIR = path.join(ROOT, 'plugins', 'surfcore');
+const PLUGIN_DIR = path.join(ROOT, 'plugins', 'dsh-z-connector');
 const NS = 'qq-mode';
 
 const mod = await import(pathToFileURL(path.join(PLUGIN_DIR, 'lib', 'qq-mode.js')).href);
@@ -23,7 +23,7 @@ const patchText = fs.readFileSync(path.join(PLUGIN_DIR, 'cordis.patch.yml'), 'ut
 const source = fs.readFileSync(path.join(PLUGIN_DIR, 'lib', 'qq-mode.js'), 'utf8');
 
 test('插件导出 name / inject / Config / apply', () => {
-  assert.equal(mod.name, 'surfcore/qq-mode');
+  assert.equal(mod.name, 'dsh-z-connector/qq-mode');
   assert.deepEqual(mod.inject, ['settings'], 'inject 必须声明 settings，命名空间才随 settings seam 就绪');
   assert.ok(mod.Config, '必须导出 Config —— 0.2.0 里这就是命名空间的 schema 来源');
   assert.equal(typeof mod.apply, 'function');
@@ -37,12 +37,12 @@ test('cordis.patch.yml 的 entry id 恰好等于命名空间名', () => {
   assert.ok(!ids.includes('qq-mode-console'), 'entry id 不应是插件包名');
 });
 
-test('qq-mode 是独立 host-only 包，不再解析回 surfcore 客户端包', () => {
+test('qq-mode 是独立 host-only 包，不再解析回 dsh-z-connector 客户端包', () => {
   const qqPkg = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'qq-mode', 'package.json'), 'utf8'));
-  assert.equal(qqPkg.name, 'surfcore-qq-mode');
+  assert.equal(qqPkg.name, 'dsh-z-connector-qq-mode');
   assert.equal(qqPkg.dsh?.client, undefined, 'qq-mode 不能声明 dsh.client');
   assert.ok(patchText.includes('name: ./qq-mode/index.js'), 'Loader 必须指向独立包入口');
-  assert.ok(!patchText.includes('name: ./lib/qq-mode.js'), '不能再让 qq-mode 解析回 surfcore');
+  assert.ok(!patchText.includes('name: ./lib/qq-mode.js'), '不能再让 qq-mode 解析回 dsh-z-connector');
 });
 
 test('Config 是可用的 schemastery schema，且带 volatile 字段', () => {

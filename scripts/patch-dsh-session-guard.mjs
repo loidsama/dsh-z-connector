@@ -3,7 +3,7 @@
 //
 // 背景（2026-10-22 真实事故）：
 //   ~/.dsh/sessions/<项目目录>/session-<id>/session.v4.jsonl.zstd 里有一个「身份错位」的
-//   会话文件（文件在 surface_core 目录，头部 cwd 却是 surfcore）。DSH 启动时
+//   会话文件（文件在 surface_core 目录，头部 cwd 却是 dsh-z-connector）。DSH 启动时
 //   `@deepseek-ai/dsh-session-persistence-jsonl` 的 listArtifacts() 会逐个读取头部并校验
 //   「物理路径 == 头部 cwd/id 推出来的路径」。校验失败时它抛的是**普通 Error**，
 //   而 listArtifacts 只吞 `SessionFormatUnsupportedError` / `SessionPersistenceCorruptionError`

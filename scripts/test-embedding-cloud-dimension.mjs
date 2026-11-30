@@ -1,4 +1,4 @@
-// 云端 provider 维度自动识别：不依赖 SURFCORE_EMBED_CLOUD_DIMENSION。
+// 云端 provider 维度自动识别：不依赖 DSH_Z_CONNECTOR_EMBED_CLOUD_DIMENSION。
 // 用一个 1536 维的假 OpenAI 兼容服务，验证 runtime 不再硬编码 1024。
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -39,21 +39,21 @@ const fake = http.createServer((req, res) => {
 });
 await new Promise((resolve) => fake.listen(cloudPort, '127.0.0.1', resolve));
 
-const child = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'plugins', 'surfcore', 'runtime', 'embedding-service.mjs')], {
+const child = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'plugins', 'dsh-z-connector', 'runtime', 'embedding-service.mjs')], {
   env: {
     ...process.env,
-    SURFCORE_EMBED_PORT: String(port),
-    SURFCORE_EMBED_TOKEN: 'test-token',
-    SURFCORE_EMBED_DISCOVERY: discovery,
-    SURFCORE_EMBED_PID_FILE: path.join(temp, 'service.pid'),
-    SURFCORE_EMBED_OLLAMA_URL: `http://127.0.0.1:${cloudPort}`,
-    SURFCORE_EMBED_CLOUD_ENDPOINT: `http://127.0.0.1:${cloudPort}/v1/embeddings`,
-    SURFCORE_EMBED_CLOUD_MODEL: 'test-cloud',
-    SURFCORE_EMBED_CLOUD_SPACE: 'test-cloud@1536-cloud-v1',
-    SURFCORE_EMBED_API_KEY: 'test-key',
-    SURFCORE_EMBED_ALLOW_REMOTE: 'true',
-    SURFCORE_EMBED_CLOUD_DIMENSION: '',
-    SURFCORE_EMBED_DEFAULT_MODEL: 'test-cloud',
+    DSH_Z_CONNECTOR_EMBED_PORT: String(port),
+    DSH_Z_CONNECTOR_EMBED_TOKEN: 'test-token',
+    DSH_Z_CONNECTOR_EMBED_DISCOVERY: discovery,
+    DSH_Z_CONNECTOR_EMBED_PID_FILE: path.join(temp, 'service.pid'),
+    DSH_Z_CONNECTOR_EMBED_OLLAMA_URL: `http://127.0.0.1:${cloudPort}`,
+    DSH_Z_CONNECTOR_EMBED_CLOUD_ENDPOINT: `http://127.0.0.1:${cloudPort}/v1/embeddings`,
+    DSH_Z_CONNECTOR_EMBED_CLOUD_MODEL: 'test-cloud',
+    DSH_Z_CONNECTOR_EMBED_CLOUD_SPACE: 'test-cloud@1536-cloud-v1',
+    DSH_Z_CONNECTOR_EMBED_API_KEY: 'test-key',
+    DSH_Z_CONNECTOR_EMBED_ALLOW_REMOTE: 'true',
+    DSH_Z_CONNECTOR_EMBED_CLOUD_DIMENSION: '',
+    DSH_Z_CONNECTOR_EMBED_DEFAULT_MODEL: 'test-cloud',
   },
   stdio: 'ignore',
   windowsHide: true,

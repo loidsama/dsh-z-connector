@@ -1,7 +1,7 @@
 // 扫码登录的「账号归属」纯逻辑回归：鱼号/主人号不能互相覆盖。
 // 不启动 Edge、不联网。
 import assert from 'node:assert/strict';
-import { validateQrAccount } from '../plugins/surfcore/lib/bili-qr-login.mjs';
+import { validateQrAccount } from '../plugins/dsh-z-connector/lib/bili-qr-login.mjs';
 
 const fish = { mid: '1483638708', name: '卡哇伊的小肥鱼' };
 const owner = { mid: '37634003', name: '玛露Marrow' };

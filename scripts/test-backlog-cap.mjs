@@ -9,7 +9,7 @@ assert.ok(bridge.includes('backlogMaxSessions'), 'backlog 上限必须可配置'
 assert.ok(!bridge.includes('all.sort((a, b) => b.unread - a.unread).slice(0, 5)'), '旧的硬编码 5 必须移除');
 assert.ok(bridge.includes('const cap = Math.max(1, Math.min(20, Number(cfg.socialV2?.wake?.backlogMaxSessions) || 3));'), 'cap 必须限制在 1~20');
 
-const client = fs.readFileSync(path.resolve('plugins/surfcore/lib/client.js'), 'utf8');
+const client = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/client.js'), 'utf8');
 assert.ok(client.includes('socialV2.wake.backlogMaxSessions'), '设置页必须有 backlog 上限入口');
 
 console.log('✅ backlog 上限通过');

@@ -138,14 +138,14 @@ console.log('## 6. 接线钉子（防"写了模块但没接上"）')
   ok(!/batchWindowMs\) \|\| 8000/.test(bridge), '旧的写死 8000 已清除')
   ok(bridge.includes('st.sessionBaseTokens = tokenLedger.sessionTotal(sessionId)'), '新建会话会记基线')
 
-  const ui = read('plugins/surfcore/lib/client.js')
+  const ui = read('plugins/dsh-z-connector/lib/client.js')
   ok(ui.includes('socialV2.context.rolloverContextTokens'), '设置页有换会话阈值')
   ok(ui.includes('旧会话停止并归档') && ui.includes('确定开启'), '开启会话滚动前必须解释后果并确认')
   ok(ui.includes('必看！否则安装会出问题') && ui.includes('【必看安装顺序】'), '向量记忆说明按钮和安装顺序必须有红色必看警告')
   ok(ui.includes('让模型跑起来的发动机'), '红色安装顺序下面要用大白话解释 runtime 是什么')
   ok(ui.includes('onClick: () => openResource(key)') && ui.includes('onClick: () => copyResourceLink(key)'), '四个网盘各有打开与复制链接按钮')
   ok(ui.includes('/resources/open') && ui.includes('copyResourceLink'), '网盘打开走宿主默认浏览器，复制链接作兜底')
-  const plugin = read('plugins/surfcore/lib/index.js')
+  const plugin = read('plugins/dsh-z-connector/lib/index.js')
   ok(plugin.includes('openExternalResourceUrl') && plugin.includes('EXTERNAL_OPEN_HOSTS'), '宿主只允许打开固定网盘域名')
   ok(ui.includes('socialV2.wake.batchWindowPrivateMs'), '设置页有私聊窗口')
   ok(ui.includes('socialV2.wake.batchWindowDirectMs'), '设置页有点名窗口')
@@ -212,7 +212,7 @@ console.log('## 8. 回合形态 / 峰时 / 等待方式（接线 + 默认值）'
   ok(example.socialV2?.cost?.peakOffload === true, '示例：峰时顺延默认开')
   ok(example.socialV2?.wait?.mode === 'model', '示例：等待默认模型侧')
 
-  const ui = read('plugins/surfcore/lib/client.js')
+  const ui = read('plugins/dsh-z-connector/lib/client.js')
   ok(ui.includes('socialV2.engine.mode'), '设置页有回合形态开关')
   ok(ui.includes('socialV2.cost.peakOffload'), '设置页有峰时顺延开关')
   ok(ui.includes('socialV2.wait.mode'), '设置页有等待方式开关')
@@ -263,7 +263,7 @@ console.log('## 9. 本地判断（免费漏斗）')
   const example = JSON.parse(read('config.example.json'))
   ok(example.socialV2?.wake?.localFilterEnabled === false, '示例配置：本地判断默认关')
   ok(example.socialV2?.wake?.localFilterDryRun === true, '示例配置：默认 dry-run')
-  const ui = read('plugins/surfcore/lib/client.js')
+  const ui = read('plugins/dsh-z-connector/lib/client.js')
   ok(ui.includes('socialV2.wake.localFilterEnabled'), '设置页有本地判断开关')
 }
 
@@ -287,22 +287,22 @@ console.log('## 10. 账本：外部渠道（桌宠/代办/独立脚本）')
 
 console.log('\n## 11. 峰时闸门 + 云端 embedding 记账')
 {
-  const scheduler = read('plugins/surfcore/lib/scheduler.js')
+  const scheduler = read('plugins/dsh-z-connector/lib/scheduler.js')
   ok(scheduler.includes('function peakBlockedNow('), 'B站 scheduler 有峰时闸门')
   for (const label of ['生物钟叫醒', '私信叫醒', '评论区倾听', '直播间叫醒', '动态提醒']) {
     ok(scheduler.includes(`peakBlockedNow('${label}')`), `B站 ${label} 接了峰时闸门`)
   }
-  const packs = read('plugins/surfcore/lib/embedding-packs.js')
-  ok(packs.includes('SURFCORE_LEDGER_URL') && packs.includes('consoleToken()'), 'runtime 启动时注入账本地址和令牌')
-  const runtime = read('plugins/surfcore/runtime/embedding-service.mjs')
+  const packs = read('plugins/dsh-z-connector/lib/embedding-packs.js')
+  ok(packs.includes('DSH_Z_CONNECTOR_LEDGER_URL') && packs.includes('consoleToken()'), 'runtime 启动时注入账本地址和令牌')
+  const runtime = read('plugins/dsh-z-connector/runtime/embedding-service.mjs')
   ok(runtime.includes('reportCloudUsage('), 'embedding runtime 会上报云端用量')
-  const vm = read('plugins/surfcore/lib/vector-memory.js')
+  const vm = read('plugins/dsh-z-connector/lib/vector-memory.js')
   ok(vm.includes('reportDirectCloudUsage('), '插件直连云端的 embedding 用量也会记账')
 }
 
 console.log('## 11. 交付位置：省钱入口必须在 Token 额度页最上方')
 {
-  const ui = read('plugins/surfcore/lib/client.js')
+  const ui = read('plugins/dsh-z-connector/lib/client.js')
   const start = ui.indexOf('function TokenTab(')
   ok(start > 0, '存在 TokenTab')
   const body = ui.slice(start, start + 2600)
@@ -318,7 +318,7 @@ console.log('## 11. 交付位置：省钱入口必须在 Token 额度页最上�
 
 console.log('## 12. 成本标签 / 重启标记 / 每会话额度 / 表情频率 / 搜索框')
 {
-  const ui = read('plugins/surfcore/lib/client.js')
+  const ui = read('plugins/dsh-z-connector/lib/client.js')
   const bridge = read('src/bridge.js')
   const example = JSON.parse(read('config.example.json'))
 
@@ -351,22 +351,22 @@ console.log('## 12. 成本标签 / 重启标记 / 每会话额度 / 表情频率
 
 console.log('## 13. Embedding runtime 启动：PATH 注入与可行动报错')
 {
-  const packs = read('plugins/surfcore/lib/embedding-packs.js')
-  ok(packs.includes('env.SURFCORE_NODE = process.execPath'), '给包脚本提供显式 node 入口（不依赖 PATH）')
+  const packs = read('plugins/dsh-z-connector/lib/embedding-packs.js')
+  ok(packs.includes('env.DSH_Z_CONNECTOR_NODE = process.execPath'), '给包脚本提供显式 node 入口（不依赖 PATH）')
   ok(packs.includes("const nodeDir = path.dirname(process.execPath)"), '取当前 node 目录')
   ok(packs.includes("env[pathKey] = current ?"), '把 node 目录注入子进程 PATH')
   ok(packs.includes("toUpperCase() === 'PATH'"), '兼容 PATH/Path 两种键名（Windows 上常见）')
   ok(packs.includes('service.log：'), '启动超时的错误文案带 service.log 尾巴（失败可行动）')
   ok(packs.includes('node 不在 PATH'), 'hint 直接点名最常见原因')
 
-  const bat = read('plugins/surfcore/runtime/run.bat')
+  const bat = read('plugins/dsh-z-connector/runtime/run.bat')
   ok(bat.includes('embedding-service.mjs'), '兜底 run.bat 指向真实存在的入口文件')
 }
 
 console.log('## 14. 桥接启动时序：监听前不跑 ACL，等待 30 秒')
 {
   const bridgeSrc = read('src/bridge.js')
-  const pluginBridge = read('plugins/surfcore/lib/bridge.js')
+  const pluginBridge = read('plugins/dsh-z-connector/lib/bridge.js')
   const acl = read('src/state-acl.mjs')
   const listenAt = bridgeSrc.indexOf('server.listen(port,')
   const aclAt = bridgeSrc.indexOf('hardenStateDirAcl();', listenAt)
@@ -375,20 +375,20 @@ console.log('## 14. 桥接启动时序：监听前不跑 ACL，等待 30 秒')
   ok(mainAt > 0 && !bridgeSrc.slice(mainAt, mainAt + 500).includes('hardenStateDirAcl();'), 'main 启动路径不再同步跑 ACL')
   ok(pluginBridge.includes('i < 60') && pluginBridge.includes('30 秒'), '桥接启动等待改为 30 秒，避免首次 ACL 误报')
   ok(acl.includes('icacls(args, 3000)'), 'ACL 启动路径超时收敛到 3 秒')
-  const client = read('plugins/surfcore/lib/client.js')
+  const client = read('plugins/dsh-z-connector/lib/client.js')
   ok(client.includes('状态未知：QQ 桥接未运行'), '语音包状态未知时不再误报「未安装」')
-  const embed = read('plugins/surfcore/lib/embedding-packs.js')
+  const embed = read('plugins/dsh-z-connector/lib/embedding-packs.js')
   ok(embed.includes('directEntry') && embed.includes("'embedding-service.mjs'"), 'Embedding runtime 优先直连 js 入口，不再起 cmd 黑框')
   const voice = read('src/voice-packs.js')
   ok(voice.includes('pythonw.exe'), '语音云端包用 pythonw 启动，不弹 python 控制台')
-  const indexSrc = read('plugins/surfcore/lib/index.js')
+  const indexSrc = read('plugins/dsh-z-connector/lib/index.js')
   ok(indexSrc.includes("path.join(appDir, 'index.mjs')"), 'SnowLuma 隐藏启动直接起 node index.mjs')
 }
 
 console.log('## 15. 更新 busy 锁：必须说人话并自动复位')
 {
-  const upd = read('plugins/surfcore/lib/updates.js')
-  const ui = read('plugins/surfcore/lib/client.js')
+  const upd = read('plugins/dsh-z-connector/lib/updates.js')
+  const ui = read('plugins/dsh-z-connector/lib/client.js')
   ok(upd.includes('applyingSince'), '记录 apply 开始时间（用于卡死自愈）')
   ok(upd.includes('APPLY_STUCK_MS'), '有卡死判定阈值')
   ok(upd.includes("code: 'apply.busy'"), '忙时返回结构化 code')

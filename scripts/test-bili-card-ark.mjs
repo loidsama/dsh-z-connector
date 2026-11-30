@@ -165,7 +165,7 @@ assert.equal(ark.prompt, '[分享] 测试 标题 带换行');
   assert.ok(!bridge.includes('biliCardCache'), '旧的 biliCardCache 已搬进 bili-card.js，不能留两份');
   assert.match(bridge, /normalizeCardMode\(/, 'config 收敛必须用同一个 normalizeCardMode');
   assert.match(bridge, /cardMode:\s*(shareCardMode|normalizeCardMode)/, 'config 收敛必须带 cardMode');
-  const pluginIndex = fs.readFileSync(path.join(ROOT, 'plugins', 'surfcore', 'lib', 'index.js'), 'utf8');
+  const pluginIndex = fs.readFileSync(path.join(ROOT, 'plugins', 'dsh-z-connector', 'lib', 'index.js'), 'utf8');
   assert.match(pluginIndex, /\/api\/bili\/share-now', \{ method: 'POST', body: \{\}/, '分享代理必须带 JSON body');
 }
 

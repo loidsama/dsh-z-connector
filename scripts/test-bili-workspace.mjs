@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BILI_WORKSPACE_TITLE, biliSessionCreateParams, biliWorkspacePath } from '../plugins/surfcore/lib/bili-workspace.js';
+import { BILI_WORKSPACE_TITLE, biliSessionCreateParams, biliWorkspacePath } from '../plugins/dsh-z-connector/lib/bili-workspace.js';
 
 const base = 'C:\\Users\\test\\.dsh';
-assert.equal(biliWorkspacePath(base), path.join(base, 'surfcore', 'state', 'bili-agents'));
+assert.equal(biliWorkspacePath(base), path.join(base, 'dsh-z-connector', 'state', 'bili-agents'));
 assert.equal(BILI_WORKSPACE_TITLE, 'B站生物钟');
 assert.deepEqual(biliSessionCreateParams({ workspaceId: 'ws-1', cwd: 'C:\\tmp' }), { workspaceId: 'ws-1' },
   '有 workspaceId 时不能再传 cwd（两者互斥）');
@@ -14,7 +14,7 @@ assert.deepEqual(biliSessionCreateParams({ workspaceId: 'ws-1', agentPreset: 'st
 assert.deepEqual(biliSessionCreateParams({ cwd: 'C:\\tmp' }), { cwd: 'C:\\tmp' },
   '旧版没有工作区服务时才退回 cwd');
 
-const scheduler = fs.readFileSync('plugins/surfcore/lib/scheduler.js', 'utf8');
+const scheduler = fs.readFileSync('plugins/dsh-z-connector/lib/scheduler.js', 'utf8');
 assert.ok(scheduler.includes('ensureBiliWorkspace'), 'scheduler 必须创建工作区');
 assert.ok(scheduler.includes('resolveBiliAgentPreset'), 'scheduler 必须解析 DSH preset');
 assert.ok(scheduler.includes('agentPreset: await resolveBiliAgentPreset()'), '建会话必须带 agentPreset');
@@ -23,9 +23,9 @@ assert.ok(scheduler.includes('workspaceController'), '必须使用 DSH workspace
 assert.ok(!scheduler.includes('sessionController.create({ sessionId, cwd })'), '不能只传 cwd 创建新会话');
 assert.ok(scheduler.includes('sessionReady = false'), '创建失败不能标 ready');
 assert.ok(scheduler.includes("path.join(biliDir, 'whale-diary.md')"), '日记提示词必须用角色级 platformDir');
-assert.ok(!scheduler.includes('~/.dsh/surfcore/bili/whale-diary.md'), '日记提示词不能再写账号级硬路径');
+assert.ok(!scheduler.includes('~/.dsh/dsh-z-connector/bili/whale-diary.md'), '日记提示词不能再写账号级硬路径');
 
-const index = fs.readFileSync('plugins/surfcore/lib/index.js', 'utf8');
+const index = fs.readFileSync('plugins/dsh-z-connector/lib/index.js', 'utf8');
 assert.ok(index.includes('workspacePath: biliWorkspace'), 'index 必须传专用 workspacePath');
 assert.ok(index.includes('cwd: biliWorkspace'), '旧版 fallback cwd 也不能再是用户主目录');
 assert.ok(!index.includes('cwd: os.homedir()'), '不能再用 os.homedir() 当 B站会话 cwd');

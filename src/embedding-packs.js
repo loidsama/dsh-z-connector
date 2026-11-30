@@ -1,5 +1,5 @@
 // Embedding 包（模型 / 运行时 / 云端）的纯逻辑：manifest 校验、文件校验、安装/卸载、列表。
-// 权重不进 SurfCore；安装到 state/embedding-packs/，由插件/UI 管理。
+// 权重不进 DSH-Z-Connector；安装到 state/embedding-packs/，由插件/UI 管理。
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

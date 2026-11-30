@@ -456,7 +456,7 @@ ${renderTurns(turns)}
 
 /** 生成索引。 */
 export function renderIndex({ conversations, characters }) {
-  return `# SurfCore Token 账单索引
+  return `# DSH-Z-Connector Token 账单索引
 
 > 生成时间：${new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}
 > 详细账单在 characters/ 和 conversations/ 下。

@@ -17,10 +17,10 @@ const SEMVER = /^\d+\.\d+\.\d+(?:-(?:rc|beta|alpha|dev)\.\d+)?$/;
 const pkg = read(path.join(root, 'package.json'));
 assert.match(pkg.version, SEMVER, `根 package.json 版本不是 semver：${pkg.version}`);
 
-const plugin = read(path.join(root, 'plugins/surfcore/package.json'));
+const plugin = read(path.join(root, 'plugins/dsh-z-connector/package.json'));
 assert.equal(plugin.version, pkg.version, '插件 package.json 与根版本不一致');
 
-const indexSrc = fs.readFileSync(path.join(root, 'plugins/surfcore/lib/index.js'), 'utf8');
+const indexSrc = fs.readFileSync(path.join(root, 'plugins/dsh-z-connector/lib/index.js'), 'utf8');
 assert.ok(!/const VERSION = '\d+\.\d+\.\d+/.test(indexSrc), 'index.js 里仍在硬编码版本');
 
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');

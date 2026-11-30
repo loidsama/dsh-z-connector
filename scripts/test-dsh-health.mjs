@@ -25,7 +25,7 @@ try {
     '  - id: mcp-snowluma',
     '  - id: mcp-snowluma-host',
     '  - id: mcp-web-search-safe',
-    '  - id: surfcore',
+    '  - id: dsh-z-connector',
   ].join('\n'));
   {
     const r = checkProfileMcp(home);
@@ -34,7 +34,7 @@ try {
   }
 
   // 2) 升级后 profile 被摘掉 MCP → 必须报缺
-  writeProfile('web', 'plugins:\n  - id: surfcore\n');
+  writeProfile('web', 'plugins:\n  - id: dsh-z-connector\n');
   {
     const r = checkProfileMcp(home);
     ok(r.ok === true, '仍有一个健康 profile 时整体不判坏（用户的 desktop 还在）');
@@ -78,7 +78,7 @@ try {
   ok(bridge.includes('manualOnly: true'), '事件里标记 manualOnly，便于 UI/调用方区分');
 
   // 7) 控制台一键修复入口（2026-11-01 用户要求 A）：只显式触发，不自动跑
-  const plugin = fs.readFileSync(path.resolve('plugins/surfcore/lib/index.js'), 'utf8');
+  const plugin = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/index.js'), 'utf8');
   ok(plugin.includes('handleDshRepair'), '插件要有 DSH 注册修复接口');
   ok(plugin.includes('DSH_REPAIR_SCRIPT_MISSING'), '缺脚本要给出结构化 code');
   ok(plugin.includes('ELECTRON_RUN_AS_NODE'), '用 Electron 内置 node 跑脚本的兜底');

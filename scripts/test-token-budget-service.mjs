@@ -1,8 +1,8 @@
-// SurfCore 插件侧 token 用量采集 / 额度闸门回归（fake DSH，不连真宿主、不发 QQ）。
+// DSH-Z-Connector 插件侧 token 用量采集 / 额度闸门回归（fake DSH，不连真宿主、不发 QQ）。
 //
 // 重点钉住：
 // 1. 分类：QQ（qq-chat / sessions.json）、B站（bili-whale* + 子会话）、其他（黑话），
-//    用户自己的 cordis 会话不计入 SurfCore 总额；
+//    用户自己的 cordis 会话不计入 DSH-Z-Connector 总额；
 // 2. 启动回填：按事件时间只补「今天的部分」，不会把昨天的累计算进今天；
 // 3. 热重载：同一天重建服务不会把已经算过的用量再算一遍；
 // 4. 同一 (turn,step) 的流式 attempt 被最终 message 覆盖，不双算；
@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createTokenBudgetService } from '../plugins/surfcore/lib/token-budget.js';
+import { createTokenBudgetService } from '../plugins/dsh-z-connector/lib/token-budget.js';
 import { readDailyUsage, readAlert, localDayKey } from '../src/token-budget.js';
 
 let passed = 0;
@@ -23,7 +23,7 @@ function check(cond, label) {
 }
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 
-const dshHome = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-token-svc-'));
+const dshHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-token-svc-'));
 const qqStateDir = path.join(dshHome, 'state');
 fs.mkdirSync(qqStateDir, { recursive: true });
 fs.writeFileSync(path.join(qqStateDir, 'sessions.json'), JSON.stringify({ sessions: { 'group:1': 'qq-1' } }), 'utf8');
@@ -123,7 +123,7 @@ check(near(status.usage.total.cost, 1.4 + 3.22 + 0.7), `总额 = 三类之和（
 check(status.sessions['qq-1'] === 'qq' && status.sessions['bili-whale-char-1'] === 'bili', 'QQ / B站 分类正确');
 check(status.sessions['bili-child-1'] === 'bili', 'B站 子会话继承父类');
 check(status.sessions['slang-1'] === 'other', '黑话学习会话归入其他');
-check(status.sessions['cordis-1'] === undefined, '用户自己的 cordis 会话不计入 SurfCore');
+check(status.sessions['cordis-1'] === undefined, '用户自己的 cordis 会话不计入 DSH-Z-Connector');
 check(status.usage.total.tokens === 1_100_000 + 2_200_000 + 330_000 + 550_000, `总额 token 数正确（实得 ${status.usage.total.tokens}）`);
 
 // 默认 QQ ¥8：当前 1.4 不应拦截；B站 未设额度也不拦截
@@ -141,7 +141,7 @@ check(saved.qq.cny === 2 && saved.bili.tokens === 4_000_000, '保存额度归一
 const alertStatus = await service.status({ takeAlertFlag: true });
 check(Boolean(alertStatus.alert), '总额到 80% 返回第一次提醒');
 check(alertStatus.alert.items.some((item) => item.scope === 'total' && item.unit === 'cny'), '提醒包含总额金额项');
-check(Boolean(readAlert(dshHome + '/surfcore')), '提醒返回时已落盘');
+check(Boolean(readAlert(dshHome + '/dsh-z-connector')), '提醒返回时已落盘');
 const afterAlert = await service.status({ takeAlertFlag: true });
 check(afterAlert.alert === null && afterAlert.alertedToday?.day, '同一天第二次不再提醒，但保留已提醒记录');
 
@@ -206,7 +206,7 @@ const reset = service2.resetLimits();
 check(reset.qq.cny === null && reset.total.cny === null && reset.bili.tokens === null, '清空额度');
 
 // 磁盘上的 daily 快照应与状态一致
-const daily = readDailyUsage(path.join(dshHome, 'surfcore'), localDayKey(clock));
+const daily = readDailyUsage(path.join(dshHome, 'dsh-z-connector'), localDayKey(clock));
 check(daily.day === nextDay2.day, 'daily 快照日期正确');
 check(daily.qq.tokens === nextDay2.usage.qq.tokens, 'daily 快照 QQ 用量与状态一致');
 
@@ -214,11 +214,11 @@ check(daily.qq.tokens === nextDay2.usage.qq.tokens, 'daily 快照 QQ 用量与�
 // 之前的实现会在这种 state 上走「同一天增量」分支：seen=0，delta=整个会话累计，
 // 把 10-20 创建的 B站 会话 436M token 全算进今天（真机抓到）。
 {
-  const dshHome2 = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-token-svc-empty-'));
+  const dshHome2 = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-token-svc-empty-'));
   const qq2 = path.join(dshHome2, 'state');
   fs.mkdirSync(qq2, { recursive: true });
-  fs.mkdirSync(path.join(dshHome2, 'surfcore'), { recursive: true });
-  fs.writeFileSync(path.join(dshHome2, 'surfcore', 'token-usage-state.json'), JSON.stringify({
+  fs.mkdirSync(path.join(dshHome2, 'dsh-z-connector'), { recursive: true });
+  fs.writeFileSync(path.join(dshHome2, 'dsh-z-connector', 'token-usage-state.json'), JSON.stringify({
     version: 1, day: localDayKey(clock), updatedAt: clock, categories: {}, sessions: {},
   }), 'utf8');
   const item = {
@@ -245,7 +245,7 @@ check(daily.qq.tokens === nextDay2.usage.qq.tokens, 'daily 快照 QQ 用量与�
   const st = await service3.status({ takeAlertFlag: false });
   check(st.usage.qq.tokens === 1_100_000, `空 state 不能把累计当今天（实得 ${st.usage.qq.tokens}）`);
   check(near(st.usage.qq.cost, 1.4), `空 state 回填只算今天金额（实得 ${st.usage.qq.cost}）`);
-  const state3 = JSON.parse(fs.readFileSync(path.join(dshHome2, 'surfcore', 'token-usage-state.json'), 'utf8'));
+  const state3 = JSON.parse(fs.readFileSync(path.join(dshHome2, 'dsh-z-connector', 'token-usage-state.json'), 'utf8'));
   check(state3.sessions['qq-cum']?.createdAt === t0, '回填时写入会话 createdAt');
   check(state3.sessions['qq-cum']?.lastSeq === 1, '回填时写入事件最大 seq');
   service3.dispose();

@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { normalizeWindow, parseClock, windowContains } from '../plugins/surfcore/tools/lib/time-window.mjs';
-import { normalizeNightWindows } from '../plugins/surfcore/tools/lib/night-schedule.mjs';
-import { normalizeBiliWindowList } from '../plugins/surfcore/lib/store.js';
+import { normalizeWindow, parseClock, windowContains } from '../plugins/dsh-z-connector/tools/lib/time-window.mjs';
+import { normalizeNightWindows } from '../plugins/dsh-z-connector/tools/lib/night-schedule.mjs';
+import { normalizeBiliWindowList } from '../plugins/dsh-z-connector/lib/store.js';
 
 assert.equal(parseClock('22:00'), 1320);
 assert.equal(parseClock('22：00'), 1320, '全角冒号要归一');
@@ -40,7 +40,7 @@ assert.equal(checked.warnings.length, 0);
 const bad = normalizeBiliWindowList([{ start: '22：00', end: 'nope', wakes: 1 }]);
 assert.equal(bad.warnings.length, 1, '非法窗口必须给 warning，不能静默保存');
 
-const scheduler = fs.readFileSync(path.resolve('plugins/surfcore/lib/scheduler.js'), 'utf8');
+const scheduler = fs.readFileSync(path.resolve('plugins/dsh-z-connector/lib/scheduler.js'), 'utf8');
 const listen = scheduler.slice(scheduler.indexOf('async function listenTick'), scheduler.indexOf('async function liveTick'));
 assert.ok(listen.includes('const limits = limitsNow()'), 'listenTick 内层额度变量必须与配置区分');
 assert.ok(!listen.includes('const L = limitsNow()'), 'listenTick 不能再声明同名 L');

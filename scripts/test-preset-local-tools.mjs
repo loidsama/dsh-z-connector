@@ -133,7 +133,7 @@ test('模拟会话的 preset 都挂了工具守卫（否则 L7 没有任何载�
     );
     // 源文件里仍是 preset 目录内的相对名；DSH 0.1.7 下真正装进 DSH 的是 bundle patch
     // （scripts/build-agent-preset-patches.mjs 生成），那里会把它改写成从 profile 目录
-    // 可解析的 `surfcore/qq-tool-restrict.mjs`——这条断言钉的是"源里必须有守卫行"，
+    // 可解析的 `dsh-z-connector/qq-tool-restrict.mjs`——这条断言钉的是"源里必须有守卫行"，
     // 改写结果由 test-agent-preset-patches.mjs 钉住。
     assert.match(yml, /\.\/qq-tool-restrict\.mjs/, `${id} 的守卫要指向本目录的 .mjs`);
   }

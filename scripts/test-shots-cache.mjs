@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { formatShotsStats, pruneShots } from '../plugins/surfcore/tools/lib/shots-cache.mjs';
+import { formatShotsStats, pruneShots } from '../plugins/dsh-z-connector/tools/lib/shots-cache.mjs';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'surfcore-shots-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-z-connector-shots-'));
 const now = Date.now();
 const old = new Date(now - 10 * 24 * 3600_000);
 const fresh = new Date(now - 1 * 3600_000);
@@ -48,7 +48,7 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 
-const read = (name) => fs.readFileSync(new URL(`../plugins/surfcore/tools/commands/${name}`, import.meta.url), 'utf8');
+const read = (name) => fs.readFileSync(new URL(`../plugins/dsh-z-connector/tools/commands/${name}`, import.meta.url), 'utf8');
 const watch = read('bili-watch.mjs');
 const debrief = read('debrief.mjs');
 const subtitles = read('subtitles.mjs');

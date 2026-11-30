@@ -4,15 +4,15 @@
  * 为什么单独一层：
  *   · 用户要求：管理员的 QQ 号与 B站 UID **默认是同一个人**，QQ 和 B站 两个设置页
  *     改的是同一份身份，不能一边改了另一边还是旧号；
- *   · 提示词同时被 QQ 桥接（src/bridge.js）和 B站 生物钟（plugins/surfcore/lib/scheduler.js）
+ *   · 提示词同时被 QQ 桥接（src/bridge.js）和 B站 生物钟（plugins/dsh-z-connector/lib/scheduler.js）
  *     使用，规则只写一份，避免两边口径漂移；
  *   · 全是纯函数，方便 scripts/test-admin-identity.mjs 单测（桥接主文件太大，
  *     不适合为了几个字符串跑集成测试）。
  *
  * 存储边界：
- *   · 合体层 ~/.dsh/surfcore/config.json 的 `admin` 是唯一真相；
+ *   · 合体层 ~/.dsh/dsh-z-connector/config.json 的 `admin` 是唯一真相；
  *   · 保存时由插件投影到 QQ `<仓库>/config.json` 的 `ownerQQ` 和
- *     B站 `~/.dsh/surfcore/bili.config.json` 的 `owner.mid / owner.name`
+ *     B站 `~/.dsh/dsh-z-connector/bili.config.json` 的 `owner.mid / owner.name`
  *     （桥接和 B站 工具链只认这两份旧格式，投影只是落地，不是第二份真相）；
  *   · 读取时如果合体层还没有 `admin`，就从这两份旧值推导 —— 所以升级后第一次打开
  *     设置页就能看到「同一个人」，不会要求用户重新填一遍。

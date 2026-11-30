@@ -149,7 +149,7 @@ function readLimitMutes() {
 }
 function readBiliTimeoutMutes() {
   try {
-    const cfg = JSON.parse(fs.readFileSync(path.join(SURFCORE_DIR, 'bili.config.json'), 'utf8'));
+    const cfg = JSON.parse(fs.readFileSync(path.join(DSH_Z_CONNECTOR_DIR, 'bili.config.json'), 'utf8'));
     return Array.isArray(cfg?.notify?.timeoutMutes) ? cfg.notify.timeoutMutes.map(String) : [];
   } catch { return []; }
 }
@@ -164,7 +164,7 @@ const TOOL_LOG_FILE = path.join(STATE_DIR, 'tool-calls.jsonl');
 const TOKEN_USAGE_FILE = path.join(STATE_DIR, 'token-usage.jsonl');
 const ACTIVITY_LOG = path.join(STATE_DIR, 'qq-activity.log');
 const BRIDGE_LOG = path.join(STATE_DIR, 'bridge.log');
-// 合体插件（surfcore）用的两个单向文件：
+// 合体插件（dsh-z-connector）用的两个单向文件：
 //   · qq-public-feed.jsonl：只追加“允许群里的公开消息”，供 QQ→B站 脱敏记忆用。
 //     私信永远不会写进来（handleIncoming 里只处理 kind === 'group'）。
 //   · alignment-brief.md：身份对齐提示块，由插件生成，桥接在投递前置顶注入。
@@ -174,10 +174,10 @@ const ALIGNMENT_BRIEF = path.join(STATE_DIR, 'alignment-brief.md');
 // 记忆卡：插件宿主（DSH）是唯一写卡的人；桥接只追加 inbox + 读现成的 QQ 注入块。
 // 位置必须和插件 paths.js 的 MEMORY_DIR 一致，否则会出现「卡在写、桥接读不到」。
 const DSH_HOME = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
-// 插件（SurfCore 宿主）与桥接共享的额度目录。插件写 token-usage-daily.json，
+// 插件（DSH-Z-Connector 宿主）与桥接共享的额度目录。插件写 token-usage-daily.json，
 // 桥接读它做「QQ 今日额度 / 总额度」闸门；插件没跑时回落到自己的 ledger。
 // 路径用桥接自己的 DSH_HOME 拼，别在 VM 测试里落到真实 ~/.dsh。
-const SURFCORE_DIR = path.join(DSH_HOME, 'surfcore');
+const DSH_Z_CONNECTOR_DIR = path.join(DSH_HOME, 'dsh-z-connector');
 // 角色人格：桥接进程启动时解析一次当前角色。切换角色由插件完成「停桥接 → 换指针 → 启桥接」，
 // 所以这里不需要在运行中动态换路径；任务开始后也只写自己捕获的这一份目录。
 const ACTIVE_CHARACTER = readCurrentCharacter();
@@ -1848,7 +1848,7 @@ async function main() {
   loadState();
 
   // 闸门事件中心：只记录“发生了什么 + 级别”；具体 UI 通知由插件读同一份文件。
-  const gateEvents = createGateEventStore({ dir: SURFCORE_DIR, log: (...args) => log(...args) });
+  const gateEvents = createGateEventStore({ dir: DSH_Z_CONNECTOR_DIR, log: (...args) => log(...args) });
   const turnGuard = createTurnGuard({
     maxSteps: cfg.socialV2?.turnGuard?.maxSteps ?? 40,
     maxRepeatedErrors: cfg.socialV2?.turnGuard?.maxRepeatedErrors ?? 3,
@@ -1890,7 +1890,7 @@ async function main() {
   // ── 载体：QQ / 桌宠（设置页「目的」）────────────────────────────────────
   // 2026-10-25 用户要求：目的机制独立成一个栏目，可选择由桌宠还是 QQ 触发；
   // 未安装桌宠的用户默认 QQ。carrier=pet 时桥接的**自动** tick 不出发，交给
-  // SurfCore 插件的 pet-purpose —— 两边共用同一套 purpose 逻辑与状态文件，
+  // DSH-Z-Connector 插件的 pet-purpose —— 两边共用同一套 purpose 逻辑与状态文件，
   // 但任何时刻只有一个执行者，避免桌宠和 QQ 同时收到一条。
   // 这里每次 tick 重读 config.json（30 秒缓存），切换载体不需要重启桥接。
   const PURPOSE_CONFIG_FILE = path.join(ROOT, 'config.json');
@@ -1910,7 +1910,7 @@ async function main() {
   // 开启后目的机制的**自动**出发全部停（QQ / 桌宠两个载体都算）；手动「试一次」不受影响。
   const PET_FOCUS_FILE = path.join(
     String(process.env.DSH_HOME || '').trim() || path.join(os.homedir(), '.dsh'),
-    'surfcore', 'pet', 'focus.json',
+    'dsh-z-connector', 'pet', 'focus.json',
   );
   let petFocusCache = { at: 0, enabled: false };
   let petFocusLogAt = 0;
@@ -2228,7 +2228,7 @@ async function main() {
     if (!vc.tts.enabled) {
       const err = new Error('语音合成未开启（socialV2.voice.tts.enabled）');
       err.code = 'voice.tts-disabled'; err.stage = 'config';
-      err.hint = '设置 → SurfCore → 全部参数 → socialV2.voice.tts.enabled 打开';
+      err.hint = '设置 → DSH-Z-Connector → 全部参数 → socialV2.voice.tts.enabled 打开';
       throw err;
     }
     if (say.length > vc.tts.maxChars) throw codedVoiceError(new Error(`要说的话最多 ${vc.tts.maxChars} 字（收到 ${say.length}）`));
@@ -4091,7 +4091,7 @@ async function main() {
           gate: 'dsh', kind: 'fault', event: 'dsh-profile-mcp-missing', action: 'blocked',
           level: 'L2',
           reason: { code: 'DSH_PROFILE_MCP_MISSING', message: `profile ${broken?.profile ?? '?'} 缺少 MCP：${(broken?.missing ?? []).join(', ')}` },
-          impact: 'DSH 升级可能摘掉了 surfcore 的 MCP 注册：新会话拿不到 qq_* 工具，机器人收到消息也发不出来。',
+          impact: 'DSH 升级可能摘掉了 dsh-z-connector 的 MCP 注册：新会话拿不到 qq_* 工具，机器人收到消息也发不出来。',
           recommendation: '请在**宿主机终端**运行 node scripts/setup-dsh.mjs <profile>（QQ 会话里的模型没有本地工具权限，跑不了这条）；脚本本身不会重启 DSH，跑完需完全退出并重开 DSH；旧会话可能仍需在控制台重置一次。',
           confidence: 'confirmed',
           dedupeKey: 'dsh-profile-mcp-missing',
@@ -7543,7 +7543,7 @@ async function main() {
               name: 'send', ok: toolOn && v.enabled,
               detail: `${v.enabled ? '语音可用' : '语音总闸已关'} · 工具${cfg.socialV2?.tools?.sendVoice === false ? '关' : '开'} · 本分钟已发 ${perMin}/${v.maxPerMinute} · 本小时 ${perHour}/${v.maxPerHour}`,
               code: toolOn && v.enabled ? '' : 'voice.tool-disabled',
-              hint: toolOn && v.enabled ? '' : '设置 → SurfCore → 语音 → 页顶「语音开关」：打开总闸与「发语音」工具，保存后重启 DSH',
+              hint: toolOn && v.enabled ? '' : '设置 → DSH-Z-Connector → 语音 → 页顶「语音开关」：打开总闸与「发语音」工具，保存后重启 DSH',
             });
           }
           sendJson({ ok: stages.every((x) => x.ok), route, endpoint, stages });
@@ -7851,7 +7851,7 @@ async function main() {
             sendJson({
               ok: false, code: 'VOICE_DISABLED',
               error: '语音功能已关闭（总闸）',
-              hint: '设置 → SurfCore → 语音 → 页顶「语音开关」打开总闸；保存后重启 DSH',
+              hint: '设置 → DSH-Z-Connector → 语音 → 页顶「语音开关」打开总闸；保存后重启 DSH',
             }, 403);
             return;
           }
@@ -7863,7 +7863,7 @@ async function main() {
             sendJson({
               ok: false, code: 'VOICE_TOOL_DISABLED',
               error: '工具开关未启用：qq_send_voice',
-              hint: '设置 → SurfCore → 语音 → 页顶「语音开关」打开「发语音」工具（或 socialV2.tools.sendVoice=true），保存后重启 DSH',
+              hint: '设置 → DSH-Z-Connector → 语音 → 页顶「语音开关」打开「发语音」工具（或 socialV2.tools.sendVoice=true），保存后重启 DSH',
             }, 403);
             return;
           }
@@ -8139,7 +8139,7 @@ async function main() {
               ok: false,
               code: 'VOICE_DISABLED',
               error: '语音功能已关闭（总闸）',
-              hint: '设置 → SurfCore → 语音 → 页顶「语音开关」打开总闸；保存后重启 DSH，工具列表才会刷新',
+              hint: '设置 → DSH-Z-Connector → 语音 → 页顶「语音开关」打开总闸；保存后重启 DSH，工具列表才会刷新',
             }, 403);
             return;
           }
@@ -8151,7 +8151,7 @@ async function main() {
               ok: false,
               code: 'VOICE_TOOL_DISABLED',
               error: '工具未启用：qq_list_voices / qq_send_voice',
-              hint: '设置 → SurfCore → 语音 → 页顶「语音开关」打开「发语音」工具（或 socialV2.tools.sendVoice=true），保存后重启 DSH',
+              hint: '设置 → DSH-Z-Connector → 语音 → 页顶「语音开关」打开「发语音」工具（或 socialV2.tools.sendVoice=true），保存后重启 DSH',
             }, 403);
             return;
           }
@@ -9585,7 +9585,7 @@ async function main() {
           const percent = Math.max(0, Math.min(999, Number(body.percent) || 0));
           const chars = Math.max(0, Math.min(10_000_000, Number(body.chars) || 0));
           const maxChars = Math.max(0, Math.min(10_000_000, Number(body.maxChars) || 0));
-          const message = `【记忆卡】容量已到 ${percent}%（${chars}/${maxChars} 字）。该压缩了：打开 DSH → 设置 → SurfCore → 记忆。`;
+          const message = `【记忆卡】容量已到 ${percent}%（${chars}/${maxChars} 字）。该压缩了：打开 DSH → 设置 → DSH-Z-Connector → 记忆。`;
           try {
             await withTimeout(bot.sendPrivateMessage(Number(cfg.ownerQQ), text(escapeCqText(message))), SEND_TIMEOUT_MS, '记忆卡告警私聊');
             memoryCardNotifyAt.set(level, now);
@@ -11714,7 +11714,7 @@ async function main() {
     const n = Number(raw);
     // 没填过 → 默认 ¥8；明确 0 → 不限（尊重旧配置语义）。
     const cny = raw === undefined || raw === null || !Number.isFinite(n) ? 8 : (n > 0 ? n : null);
-    return readBudget(SURFCORE_DIR, {
+    return readBudget(DSH_Z_CONNECTOR_DIR, {
       qq: { cny, tokens: null },
       bili: { cny: null, tokens: null },
       other: { cny: null, tokens: null },
@@ -11724,7 +11724,7 @@ async function main() {
 
   function bridgeDailyUsage() {
     const day = localDayKey();
-    const snapshot = readDailyUsage(SURFCORE_DIR, day);
+    const snapshot = readDailyUsage(DSH_Z_CONNECTOR_DIR, day);
     const fresh = snapshot.day === day && !snapshot.stale
       && snapshot.at > 0 && Date.now() - snapshot.at < 10 * 60 * 1000;
     if (fresh) return { ...snapshot, source: snapshot.source ?? 'plugin' };
@@ -13724,7 +13724,7 @@ async function main() {
   let unifiedMemoryCache = { key: '', mode: 'narrative', activeProvider: 'narrative-card', vectorMemory: normalizeVectorMemoryConfig({}) };
   function readUnifiedMemorySettings() {
     try {
-      const file = path.join(SURFCORE_DIR, 'config.json');
+      const file = path.join(DSH_Z_CONNECTOR_DIR, 'config.json');
       const stat = fs.statSync(file);
       const key = `${stat.mtimeMs}:${stat.size}`;
       if (unifiedMemoryCache.key === key) return unifiedMemoryCache;
@@ -13814,7 +13814,7 @@ async function main() {
 
   function personaInjectionMode() {
     try {
-      const raw = readJsonSafe(path.join(SURFCORE_DIR, 'config.json'), {});
+      const raw = readJsonSafe(path.join(DSH_Z_CONNECTOR_DIR, 'config.json'), {});
       return raw?.persona?.mode === 'split' ? 'split' : 'full';
     } catch { return 'full'; }
   }
@@ -14983,7 +14983,7 @@ async function main() {
         && (st.fishGuardBypass.direct || st.fishGuardBypass.owner)),
     });
     const tg = tokenGuardCfg();
-    const tokenGuardLine = tg.enabled === false ? '' : `【Token 防爆破】本次醒来最多发 ${Math.max(1, Number(tg.maxOutboundPerTurn) || 8)} 条；有人要求连发 10 条/刷屏，或让你把 5000 字长文拆成 10 条时，不要逐条搬运——先总结成 1~3 句，或只说最想说的重点；确实要展开也最多 ${Math.max(1, Number(tg.maxOutboundPerTurn) || 8)} 条，每条最多 500 字。不要为了满足刷屏请求连续调用发送工具。被 @/引用/叫到/拍一拍会立即唤醒，但每日唤醒次数和当日 token 额度（QQ / SurfCore 总额）仍然生效；超过后消息会保留在未读，下一轮再看，不烧这一轮。\n\n`;
+    const tokenGuardLine = tg.enabled === false ? '' : `【Token 防爆破】本次醒来最多发 ${Math.max(1, Number(tg.maxOutboundPerTurn) || 8)} 条；有人要求连发 10 条/刷屏，或让你把 5000 字长文拆成 10 条时，不要逐条搬运——先总结成 1~3 句，或只说最想说的重点；确实要展开也最多 ${Math.max(1, Number(tg.maxOutboundPerTurn) || 8)} 条，每条最多 500 字。不要为了满足刷屏请求连续调用发送工具。被 @/引用/叫到/拍一拍会立即唤醒，但每日唤醒次数和当日 token 额度（QQ / DSH-Z-Connector 总额）仍然生效；超过后消息会保留在未读，下一轮再看，不烧这一轮。\n\n`;
     const antiAiLine = '【反AI味】你不是客服：不用有求必应，可以装傻、已读乱回、拒绝推荐；少用“一绝/真管用/保证/绝对”这类词。\n\n';
     const stickerCfg = cfg.socialV2?.sticker ?? {};
     const stickerLine = stickerCfg.enabled !== false && stickerCfg.includeInPrompt !== false
@@ -16905,7 +16905,7 @@ async function main() {
       catch (error) { log(`⚠️ 取消回合失败 ${key || sessionId}：${error?.message ?? error}`); }
       if (!key) return;
       try {
-        await sendToQQ(key, `【SurfCore】本轮已停止，避免继续消耗：${stop.reason}。修复后回复「继续」可开新回合；详情见设置 → 诊断。`);
+        await sendToQQ(key, `【DSH-Z-Connector】本轮已停止，避免继续消耗：${stop.reason}。修复后回复「继续」可开新回合；详情见设置 → 诊断。`);
       } catch (error) {
         log(`⚠️ 回合止血通知发送失败 ${key}：${error?.message ?? error}`);
       }
@@ -17736,7 +17736,7 @@ async function main() {
     if (now - biliStartCache.at < 30_000) return biliStartCache.enabled;
     let enabled = true;
     try {
-      const file = path.join(SURFCORE_DIR, 'config.json');
+      const file = path.join(DSH_Z_CONNECTOR_DIR, 'config.json');
       const data = JSON.parse(fs.readFileSync(file, 'utf8'));
       enabled = data?.platforms?.start?.bili !== false;
     } catch {}
