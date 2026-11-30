@@ -1,0 +1,128 @@
+{
+  "id": "json-kv-example",
+  "name": "JSON 轻量键值记忆（示例模块）",
+  "version": "0.1.0",
+  "protocolVersion": "1.0.0",
+  "author": {
+    "name": "DSH-Z-Connector Contributors"
+  },
+  "license": "MIT",
+  "description": "遵循 MPP v1.0 协议的纯本地 JSON 文件记忆模块参考实现，演示完整的生命周期、CRUD、幂等写入、乐观锁与动态配置表单。",
+  "entry": "./index.js",
+  "transport": "esm",
+  "capabilities": [
+    "lifecycle.health",
+    "memory.write",
+    "memory.query",
+    "memory.update",
+    "memory.delete",
+    "context.recall",
+    "session.lifecycle",
+    "memory.export"
+  ],
+  "permissions": {
+    "storage": "local",
+    "network": false
+  },
+  "environment": {
+    "node": ">=20.0.0",
+    "platforms": ["win32", "darwin", "linux"]
+  },
+  "configVersion": 1,
+  "configSchema": [
+    {
+      "key": "maxRecords",
+      "type": "integer",
+      "label": "单 Agent 最大记录条数",
+      "description": "超出上限时自动淘汰未置顶的最早普通记录。",
+      "default": 500,
+      "min": 20,
+      "max": 20000,
+      "group": "容量与存储"
+    },
+    {
+      "key": "storageSubdir",
+      "type": "path",
+      "pathKind": "dir",
+      "label": "自定义存储目录（可选）",
+      "description": "留空则默认存放在 Connector 分配的模块数据沙箱目录内。",
+      "default": "",
+      "requiresRestart": true,
+      "group": "容量与存储"
+    },
+    {
+      "key": "defaultRecallLimit",
+      "type": "integer",
+      "label": "上下文默认召回条数",
+      "description": "每次对话唤醒最多注入几条高相关记录。",
+      "default": 8,
+      "min": 1,
+      "max": 50,
+      "group": "检索与召回"
+    },
+    {
+      "key": "minImportance",
+      "type": "number",
+      "label": "最低召回重要度",
+      "description": "0 到 1 之间的小数；低于该阈值的记录不进入自动上下文。",
+      "default": 0.2,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "group": "检索与召回"
+    },
+    {
+      "key": "sortOrder",
+      "type": "select",
+      "label": "默认检索排序",
+      "description": "未指定关键词时的返回顺序。",
+      "default": "importance_desc",
+      "options": [
+        { "value": "importance_desc", "label": "重要度优先" },
+        { "value": "time_desc", "label": "最新时间优先" }
+      ],
+      "group": "检索与召回"
+    },
+    {
+      "key": "enableSessionSummary",
+      "type": "boolean",
+      "label": "记录会话生命周期标记",
+      "description": "开启后在 startSession / endSession 时记录轻量会话活动时间戳。",
+      "default": true,
+      "group": "会话与标签"
+    },
+    {
+      "key": "customPrefix",
+      "type": "string",
+      "label": "提示词块标题前缀",
+      "description": "生成上下文召回块时使用的标题文案。",
+      "default": "【记忆摘要】",
+      "maxLength": 40,
+      "group": "会话与标签"
+    },
+    {
+      "key": "tagAllowlist",
+      "type": "list",
+      "label": "优先保留标签列表",
+      "description": "命中这些标签的记忆在容量淘汰时优先保留；留空表示不限。",
+      "default": ["重要", "约定"],
+      "group": "会话与标签"
+    },
+    {
+      "key": "accessPassphrase",
+      "type": "secret",
+      "label": "导出校验口令（示例敏感项）",
+      "description": "演示 secret 字段在 GUI 中的密码遮罩与脱敏持久化。",
+      "default": "",
+      "group": "高级与安全"
+    },
+    {
+      "key": "extraMetadata",
+      "type": "object",
+      "label": "附加静态元数据（JSON）",
+      "description": "写入每条新记忆 metadata.providerExtra 的附加键值对象。",
+      "default": {},
+      "group": "高级与安全"
+    }
+  ]
+}

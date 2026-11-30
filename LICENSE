@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 第三方组件与合规说明
+
+本项目采用 MIT 许可，不覆盖下列第三方组件，使用前请遵守各自原始许可：
+
+1. `@deepseek-ai/*`、`@modelcontextprotocol/sdk`、`js-yaml`、`zod`：遵循各自包内开源许可（MIT / ISC）。
+2. OneBot v11 协议客户端与 SnowLuma 运行时：本项目不在仓库内包含、不打包、不分发第三方专有客户端本体或原生二进制，仅通过公开 OneBot v11 协议通信（`postinstall` 仅对本地 `node_modules/@snowluma/*` 的相对导入扩展名做兼容性修补，不进入仓库分发）。
+3. 使用风险与数据出机提示：
+   - 消息文本、图片与上下文会发往本机 DSH 及其配置的 LLM 提供方；
+   - 开启联网搜索（`web_search` / `web_fetch`）或黑话研究时，查询词与目标公网 URL 会发往对应搜索后端或站点；
+   - 请务必在配置好白名单（`allow.groups` / `allow.private`）与安全规则（见 `RULES.md`）的前提下使用。

@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.npm-cache/
+
+# Runtime state, backups, and local config
+state/
+_backups/
+dist/
+audio/
+config.json
+bili.config.json
+updates-pending.json
+*.log
+*.bak
+*.bak-*
+roles/*.md.bak*
+
+# Local privacy scan rules
+/scripts/privacy-rules.json
+
+# Runtime install metadata
+.installed-manifest.json
+.installed-meta.json
+
+# Embedding runtime local pid/log
+plugins/surfcore/runtime/service.pid
+plugins/surfcore/runtime/service.log

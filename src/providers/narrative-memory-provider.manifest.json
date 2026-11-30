@@ -1,0 +1,151 @@
+{
+  "id": "narrative-card",
+  "name": "默认叙事记忆卡（本地衰减 + 全量归档）",
+  "version": "0.1.0",
+  "protocolVersion": "1.0.0",
+  "author": {
+    "name": "dsh_z_connector Maintainers"
+  },
+  "license": "MIT",
+  "description": "开箱即用的本地默认记忆模块：采用活跃衰减记忆卡（JSON）与永久全量归档（Append-only JSONL）双层架构，支持多 Agent/会话/平台隐私隔离、清晰度衰减与关键词召回，无任何外部服务依赖。",
+  "transport": "esm",
+  "entry": "narrative-memory-provider.js",
+  "builtin": true,
+  "capabilities": [
+    "lifecycle.health",
+    "memory.write",
+    "memory.query",
+    "memory.update",
+    "memory.delete",
+    "context.recall",
+    "session.lifecycle",
+    "memory.longTerm",
+    "search.structured",
+    "memory.batch",
+    "memory.export",
+    "ext.narrative.maintain",
+    "ext.narrative.compact"
+  ],
+  "environment": {
+    "node": ">=22.13.0",
+    "platforms": ["win32", "linux", "darwin"]
+  },
+  "dependencies": [],
+  "permissions": {
+    "storage": "local",
+    "network": false
+  },
+  "configVersion": 1,
+  "configSchema": [
+    {
+      "key": "maxRecords",
+      "label": "活跃卡最大记录条数",
+      "type": "integer",
+      "description": "活跃衰减卡保留的最大记录条数（超出部分仍永久保存在全量归档 JSONL 中）",
+      "default": 600,
+      "required": false,
+      "min": 100,
+      "max": 2000,
+      "group": "容量与预算"
+    },
+    {
+      "key": "maxChars",
+      "label": "活跃卡软字数上限",
+      "type": "integer",
+      "description": "0 表示不设上限；设置正数（>=2000）时达到阈值触发告警或自动压缩",
+      "default": 0,
+      "required": false,
+      "min": 0,
+      "max": 500000,
+      "step": 1000,
+      "group": "容量与预算"
+    },
+    {
+      "key": "warnChars",
+      "label": "无上限模式告警字数",
+      "type": "integer",
+      "description": "当软上限为 0 时按该字数计算 80%/90%/100% 告警比例（0 表示关闭告警）",
+      "default": 60000,
+      "required": false,
+      "min": 0,
+      "max": 500000,
+      "step": 1000,
+      "group": "容量与预算"
+    },
+    {
+      "key": "injectMaxChars.qq",
+      "label": "QQ 提示词注入预算（字）",
+      "type": "integer",
+      "description": "单轮 QQ 会话提示词最多携带的记忆字符数",
+      "default": 2200,
+      "required": false,
+      "min": 400,
+      "max": 8000,
+      "step": 100,
+      "group": "容量与预算"
+    },
+    {
+      "key": "injectMaxChars.bili",
+      "label": "B站提示词注入预算（字）",
+      "type": "integer",
+      "description": "单轮 B站唤醒提示词最多携带的公开记忆字符数",
+      "default": 2000,
+      "required": false,
+      "min": 400,
+      "max": 8000,
+      "step": 100,
+      "group": "容量与预算"
+    },
+    {
+      "key": "recentDays",
+      "label": "近期保持清楚天数",
+      "type": "integer",
+      "description": "最近 N 天内发生的事件至少保持「清楚」等级",
+      "default": 7,
+      "required": false,
+      "min": 1,
+      "max": 60,
+      "group": "衰减策略"
+    },
+    {
+      "key": "fuzzyAfterDays",
+      "label": "开始模糊保护天数",
+      "type": "integer",
+      "description": "新记忆在前 N 天内不降清晰度档位",
+      "default": 7,
+      "required": false,
+      "min": 0,
+      "max": 60,
+      "group": "衰减策略"
+    },
+    {
+      "key": "forgetAfterDays",
+      "label": "非重要记忆遗忘天数",
+      "type": "integer",
+      "description": "超过 N 天且重要度较低的非主人记忆可从活跃卡遗忘（全量归档仍永久保留）",
+      "default": 60,
+      "required": false,
+      "min": 7,
+      "max": 365,
+      "group": "衰减策略"
+    },
+    {
+      "key": "autoCompact",
+      "label": "满容量自动压缩",
+      "type": "boolean",
+      "description": "达到软上限 100% 时自动将低重要度旧记忆压缩至 90%",
+      "default": true,
+      "required": false,
+      "group": "衰减策略"
+    },
+    {
+      "key": "includeQqInBili",
+      "label": "允许 B站提示词读取 QQ 记忆",
+      "type": "boolean",
+      "description": "默认关闭以严格隔离跨平台私事",
+      "default": false,
+      "required": false,
+      "group": "隐私与隔离"
+    }
+  ]
+}
